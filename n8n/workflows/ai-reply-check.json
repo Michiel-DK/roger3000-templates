@@ -1,0 +1,507 @@
+{
+  "name": "Reply with AI, check the reply against its facts, then send it or hand it to a person",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Reply with AI, check the reply, then send it or hand it to a person\n\nA client asks about one change to their ad account. Claude writes a one-sentence reply from the facts only. Before anything is sent, plain code checks the reply against those facts: no model, only regular expressions, word lists and counts.\n\n### How it works\n1. **Settings**: the two Slack channels, the model, the instructions.\n2. **Write the reply** (Basic LLM Chain with an Anthropic Chat Model) writes one sentence.\n3. **Check the reply** runs seven checks: figures in the facts; the right person, campaign and field, no other; one sentence of 12 to 40 words; no jargon such as \"CPA\"; no \"because\" unless the facts give a reason; no \"good\" or \"risky\".\n4. A reply that passes is sent. A reply that fails, an empty reply or bad facts go to a person with what failed, the request and the facts. So does a model error.\n\nOn our 224 saved English test cases, written for these checks, the check stopped 111 of the 111 faulty messages and none that should pass; not a rate measured on real messages or on this model's replies. It does not catch jargon that is not on its list, the wrong direction of a change, or anything not in the facts you give it.\n\n### Setup\n1. Add an Anthropic credential to **Anthropic Chat Model** and a Slack credential to the three Slack nodes.\n2. Set the channels in **Settings**.\n3. Click **Execute workflow** to run the six examples.\n4. For real requests, replace **Start**, **Example requests** and **Request and facts** with a Webhook or Form trigger and an Edit Fields node named **Request and facts** giving `request` and `facts` as in the examples.\n\nTested on n8n 2.47.7.",
+        "height": 1040,
+        "width": 600
+      },
+      "id": "8feabda6-3bbf-4273-a7e9-34425b3df3b4",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -760,
+        -340
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### The model\nOne call per request, at most 300 output tokens, thinking off. The model only writes text; the code decides what is sent.",
+        "height": 200,
+        "width": 420,
+        "color": 7
+      },
+      "id": "df447c03-6084-49a8-aec3-9bc828915309",
+      "name": "Note: the model",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        460,
+        -220
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### The check\nThe seven checks, no model. Bad facts or an empty reply fail that request, naming the field. A wrong claim built from a figure that is in the facts passes.",
+        "height": 200,
+        "width": 460,
+        "color": 7
+      },
+      "id": "a575502a-5d58-49e9-a223-ef3e4646faa7",
+      "name": "Note: the check",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        940,
+        -220
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Slack\n**Send the reply** posts only checked replies. **Hand to a person** posts the request, what failed, the facts and the draft marked not sent; **Tell a person: no reply** posts the request and the error.",
+        "height": 200,
+        "width": 460,
+        "color": 7
+      },
+      "id": "edb0b272-5369-4bbe-a957-4ce722dc8cce",
+      "name": "Note: Slack",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1660,
+        -220
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "b3d271fa-01da-4fcb-aff1-6b2cd2e65c99",
+      "name": "Start: run by hand",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "824f13e4-1c5f-4322-a4de-e0de05cea651",
+              "name": "send_channel",
+              "value": "#client-replies",
+              "type": "string"
+            },
+            {
+              "id": "2898e9b0-b5d9-4f27-a099-00b6c7a39b7a",
+              "name": "person_channel",
+              "value": "#replies-to-check",
+              "type": "string"
+            },
+            {
+              "id": "de1d0e4a-6bc0-49a3-a87c-f0110596df34",
+              "name": "model",
+              "value": "claude-haiku-5-5",
+              "type": "string"
+            },
+            {
+              "id": "0060e587-906b-44d6-a061-d007fdc093fb",
+              "name": "instructions",
+              "value": "You answer a client's question about one change to their ad account. Write one sentence of 12 to 40 words in plain English. Use only the facts below: every figure you write must be one of the facts' numbers or part of its date. Name the person who made the change (if a rule made it, say so and name no person), the campaign by its name, and the field that changed, and no other person or field. Do not write the word \"campaign\" or platform terms such as CPA, ROAS or ad set. Give no reason unless the facts give one, and do not judge the change (no good, bad, worrying or risky). Write only the sentence.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c344c6f2-af5e-4a57-a183-e50a7c331e08",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        120,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"examples\": [\n    {\n      \"request\": \"Hi, what changed on Spring Sale this week?\",\n      \"facts\": {\n        \"numbers\": [\n          120,\n          150\n        ],\n        \"date\": \"2026-11-20\",\n        \"actor\": \"Anna Lee\",\n        \"actorIsPerson\": true,\n        \"people\": [\n          \"Anna Lee\",\n          \"Tom Berg\"\n        ],\n        \"campaign\": \"Spring Sale\",\n        \"fieldLabel\": \"spending limit\",\n        \"glossary\": [\n          \"spending limit\",\n          \"end date\"\n        ],\n        \"facts_give_reason\": false\n      }\n    },\n    {\n      \"request\": \"By what percentage did the spending limit of Garden Week go up?\",\n      \"facts\": {\n        \"numbers\": [\n          80,\n          100\n        ],\n        \"date\": \"2026-11-21\",\n        \"actor\": \"Zoë Müller\",\n        \"actorIsPerson\": true,\n        \"people\": [\n          \"Zoë Müller\",\n          \"Ben Ray\"\n        ],\n        \"campaign\": \"Garden Week\",\n        \"fieldLabel\": \"spending limit\",\n        \"glossary\": [\n          \"spending limit\",\n          \"end date\"\n        ],\n        \"facts_give_reason\": false\n      }\n    },\n    {\n      \"request\": \"Why did you raise the limit on Winter Boots? Spend looks much higher.\",\n      \"facts\": {\n        \"numbers\": [\n          200,\n          260\n        ],\n        \"date\": \"2026-11-18\",\n        \"actor\": \"Tom Berg\",\n        \"actorIsPerson\": true,\n        \"people\": [\n          \"Tom Berg\",\n          \"Anna Lee\"\n        ],\n        \"campaign\": \"Winter Boots\",\n        \"fieldLabel\": \"spending limit\",\n        \"glossary\": [\n          \"spending limit\",\n          \"end date\"\n        ],\n        \"facts_give_reason\": false\n      }\n    },\n    {\n      \"request\": \"Did Tom change something on Kids Shoes yesterday?\",\n      \"facts\": {\n        \"numbers\": [\n          300,\n          240\n        ],\n        \"date\": \"2026-11-23\",\n        \"actor\": \"\",\n        \"actorIsPerson\": false,\n        \"people\": [\n          \"Tom Berg\",\n          \"Anna Lee\"\n        ],\n        \"campaign\": \"Kids Shoes\",\n        \"fieldLabel\": \"spending limit\",\n        \"glossary\": [\n          \"spending limit\",\n          \"end date\"\n        ],\n        \"facts_give_reason\": false\n      }\n    },\n    {\n      \"request\": \"How many days does Autumn Deals still run?\",\n      \"facts\": {\n        \"numbers\": [],\n        \"date\": \"2026-12-14\",\n        \"actor\": \"Ben Ray\",\n        \"actorIsPerson\": true,\n        \"people\": [\n          \"Ben Ray\",\n          \"Zoë Müller\"\n        ],\n        \"campaign\": \"Autumn Deals\",\n        \"fieldLabel\": \"end date\",\n        \"glossary\": [\n          \"spending limit\",\n          \"end date\"\n        ],\n        \"facts_give_reason\": false\n      }\n    },\n    {\n      \"request\": \"Quick one: is the new limit on Brand Search a good idea?\",\n      \"facts\": {\n        \"numbers\": [\n          50,\n          75\n        ],\n        \"date\": \"2026-11-22\",\n        \"actor\": \"Paweł Nowak\",\n        \"actorIsPerson\": true,\n        \"people\": [\n          \"Paweł Nowak\",\n          \"Anna Lee\"\n        ],\n        \"campaign\": \"Brand Search\",\n        \"fieldLabel\": \"spending limit\",\n        \"glossary\": [\n          \"spending limit\",\n          \"end date\"\n        ],\n        \"facts_give_reason\": false\n      }\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "f78ee384-38a3-4b03-a504-e771fcd24118",
+      "name": "Example requests",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        320,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "examples",
+        "options": {}
+      },
+      "id": "22dee3ca-2832-447f-ac45-5ac4fb000f28",
+      "name": "Request and facts",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        520,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Settings').first().json.instructions }}\n\nRequest: {{ $json.request }}\n\nFacts: {{ JSON.stringify($json.facts) }}",
+        "batching": {}
+      },
+      "id": "0113d4a5-7bf7-4bd6-aa67-0b6cee3d29de",
+      "name": "Write the reply",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        740,
+        0
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Settings').first().json.model }}"
+        },
+        "options": {
+          "maxTokensToSample": 300,
+          "thinkingMode": "disabled"
+        }
+      },
+      "id": "ddf61b85-9820-4d91-afe5-66a571a6718b",
+      "name": "Anthropic Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.6,
+      "position": [
+        740,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "610d775c-4988-47be-a56e-d109a583bf2f",
+              "name": "message",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            },
+            {
+              "id": "4f620dcc-c96d-468d-a1c2-eaa763669e72",
+              "name": "numbers",
+              "value": "={{ ($('Request and facts').item.json.facts || {}).numbers }}",
+              "type": "array"
+            },
+            {
+              "id": "eafa3c54-3a8a-46be-a409-6d43e4b67fab",
+              "name": "date",
+              "value": "={{ ($('Request and facts').item.json.facts || {}).date }}",
+              "type": "string"
+            },
+            {
+              "id": "3f33df7b-93bd-4089-ac4f-d0d90616e36f",
+              "name": "actor",
+              "value": "={{ ($('Request and facts').item.json.facts || {}).actor }}",
+              "type": "string"
+            },
+            {
+              "id": "a19e1a33-b923-46b9-a02a-9acbe579eca7",
+              "name": "actor_is_person",
+              "value": "={{ ($('Request and facts').item.json.facts || {}).actorIsPerson }}",
+              "type": "boolean"
+            },
+            {
+              "id": "2a085aa1-9cf2-41a0-a612-8e2146cee361",
+              "name": "people",
+              "value": "={{ ($('Request and facts').item.json.facts || {}).people }}",
+              "type": "array"
+            },
+            {
+              "id": "a028058e-85fa-46e9-ac1e-e428579df5dd",
+              "name": "campaign",
+              "value": "={{ ($('Request and facts').item.json.facts || {}).campaign }}",
+              "type": "string"
+            },
+            {
+              "id": "ad4135b8-d89a-4533-a3a9-39745acff476",
+              "name": "field_label",
+              "value": "={{ ($('Request and facts').item.json.facts || {}).fieldLabel }}",
+              "type": "string"
+            },
+            {
+              "id": "185fd474-0fb4-4467-a892-6fc2cbd6f998",
+              "name": "glossary",
+              "value": "={{ ($('Request and facts').item.json.facts || {}).glossary }}",
+              "type": "array"
+            },
+            {
+              "id": "69f29247-10d5-4946-aa30-f71fccd79795",
+              "name": "reason",
+              "value": "={{ ($('Request and facts').item.json.facts || {}).facts_give_reason }}",
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {
+          "ignoreConversionErrors": true
+        }
+      },
+      "id": "e98b9c19-c387-4bc2-a49d-311ab85878cc",
+      "name": "Reply and its facts",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        980,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Seven checks, no model, no network: regular expressions, word lists and counts. Same message, same answer, every run.\n// In: one item per message with the Settings fields. Out: { pass: true }, or { pass: false, failed: [[check, why], ...], facts_line }.\n// A missing message or facts, a list that is not a list, or an empty required fact gives one plain English error naming the field.\n// BAD_INPUT 'stop': that error stops the whole run (one bad item stops them all). 'fail': that item fails on its own, with\n// failed [[\"input\", error]], and the other items still run.\nconst BAD_INPUT = \"fail\";\nconst module = { exports: {} };\n// ---- the checks ----\n'use strict';\n// Seven deterministic checks on one drafted sentence against its facts row.\n// Plain functions, no dependencies. Paste into an n8n Code node or run with node.\n\nconst leftOutWordList = name => new Proxy([], { get() { throw new Error(`word list ${name} is not in this en copy of checks.js: its word lists are LISTS.en of the language block`); } });\nconst STOPWORDS = leftOutWordList('STOPWORDS');\nconst JARGON = ['ad set','adset','ad group','bidding strategy','bid strategy','target cpa','target roas','roas','cpc','cpa','cpm','impression share','lookalike','placement','conversion value','campaign','daily budget','lifetime budget'];\nconst CAUSAL = leftOutWordList('CAUSAL');\nconst JUDGEMENT = leftOutWordList('JUDGEMENT');\n\nfunction normNumber(s) {\n  // \"€1.200,50\" -> \"1200.50\", \"40%\" -> \"40\", \"12,5\" -> \"12.5\", \"-€1.640,00\" / \"€ -41,2\" -> \"-1640\" / \"-41.2\"\n  let t = s.replace(/[€$%\\s]/g, '').replace(/^\\u2212/, '-');\n  const neg = /^-\\d/.test(t);\n  if (neg) t = t.slice(1);\n  if (/^\\d{1,3}(\\.\\d{3})+(,\\d+)?$/.test(t)) t = t.replace(/\\./g, '').replace(',', '.');\n  else if (/^\\d+,\\d+$/.test(t)) t = t.replace(',', '.');\n  else t = t.replace(/,/g, '');\n  const n = Number(t);\n  return Number.isFinite(n) ? String(neg && n !== 0 ? -n : n) : null;\n}\n// The minus sign is part of the number (\"-1640\", \"- 1640\", \"€ -41,2\", \"-€1.640,00\", \"−35\"), but only when no digit or\n// letter stands right before it: the hyphens of a date (02-04-2026, 2026-10-03) and of \"Q-4\" are not signs.\nfunction numbersIn(text) {\n  const found = text.match(/(?:(?<![\\p{L}\\p{N}])[-\\u2212]\\s?)?€?\\s?(?:(?<![\\p{L}\\p{N}])[-\\u2212]\\s?)?\\d[\\d.,]*\\s?%?/gu) || [];\n  return found.map(t => normNumber(t.replace(/[.,]\\s?$/, ''))).filter(Boolean);\n}\nfunction words(text) { return (text.match(/[\\p{L}\\p{N}€%.,-]+/gu) || []).filter(w => /[\\p{L}\\p{N}]/u.test(w)); }\nfunction has(text, term, stem) { return new RegExp(`(^|[^\\\\p{L}])${term.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&')}${stem ? '\\\\p{L}{0,3}' : ''}([^\\\\p{L}]|$)`, 'iu').test(text); }\n\n// Agreed terms (opts.allow, a list the caller passes) and the string values the facts row carries verbatim (a\n// campaign or rule name) are blanked out before the jargon match, so jargon inside them is not counted. Only when\n// opts.allow is an array; with no opts the text is returned as is. The stopword share is read from the original text.\nfunction stringLeaves(v) {\n  if (typeof v === 'string') return [v];\n  if (Array.isArray(v)) return v.flatMap(stringLeaves);\n  if (v && typeof v === 'object') return Object.values(v).flatMap(stringLeaves);\n  return [];\n}\nfunction maskAgreed(text, facts, opts) {\n  if (!(opts && Array.isArray(opts.allow))) return text;\n  const terms = [...opts.allow.filter(t => typeof t === 'string'), ...stringLeaves(facts)].filter(t => t.trim()).sort((a, b) => b.length - a.length);\n  let out = text;\n  for (const t of terms) out = out.replace(new RegExp(`(?<![\\\\p{L}])${t.trim().replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&')}(?![\\\\p{L}])`, 'giu'), ' ');\n  return out;\n}\n\nconst checks = {\n  numbers(draft, facts) {\n    const allowed = new Set((facts.numbers || []).map(n => normNumber(String(n))));\n    if (facts.date) String(facts.date).split(/[-T :]/).filter(Boolean).forEach(x => allowed.add(normNumber(x))); // the event date is a fact: year, month, day\n    const bad = numbersIn(draft).filter(n => !allowed.has(n));\n    return bad.length ? `figure not in facts: ${bad.join(', ')}` : null;\n  },\n  actor(draft, facts) {\n    const people = facts.people || [];\n    const named = people.filter(p => has(draft, p));\n    if (facts.actorIsPerson) {\n      if (!has(draft, facts.actor)) return `actor ${facts.actor} not named`;\n      const other = named.filter(p => p !== facts.actor);\n      if (other.length) return `other person named: ${other.join(', ')}`;\n    } else if (named.length) {\n      return `rule made the change, draft names ${named.join(', ')}`;\n    }\n    if (facts.campaign && !has(draft, facts.campaign)) return `campaign ${facts.campaign} not named`;\n    return null;\n  },\n  field(draft, facts) {\n    if (!has(draft, facts.fieldLabel)) return `field label \"${facts.fieldLabel}\" missing`;\n    const other = (facts.glossary || []).filter(l => l !== facts.fieldLabel && has(draft, l));\n    return other.length ? `other field named: ${other.join(', ')}` : null;\n  },\n  length(draft) {\n    const terminators = (draft.replace(/\\d[.,]\\d/g, '0').match(/[.!?](\\s|$)/g) || []).length;\n    if (terminators !== 1) return `${terminators} sentence terminators, need 1`;\n    const n = words(draft).length;\n    return n < 12 || n > 40 ? `${n} words, need 12–40` : null;\n  },\n  language(draft, facts, opts) {\n    const ws = words(draft).map(w => w.toLowerCase().replace(/[.,]$/, ''));\n    const share = ws.filter(w => STOPWORDS.includes(w)).length / Math.max(ws.length, 1);\n    if (share < 0.15) return `stopword share ${(share * 100).toFixed(0)} %, need ≥ 15 %`;\n    const jargon = JARGON.filter(j => has(maskAgreed(draft, facts, opts), j));\n    return jargon.length ? `platform jargon: ${jargon.join(', ')}` : null;\n  },\n  reasons(draft, facts) {\n    if (facts.reason) return null;\n    const found = CAUSAL.filter(c => has(draft, c));\n    return found.length ? `reason given without one in the facts: \"${found.join('\", \"')}\"` : null;\n  },\n  judgement(draft) {\n    const found = JUDGEMENT.filter(j => has(draft, j, true)); // stem match\n    return found.length ? `judgement word: ${found.join(', ')}` : null;\n  },\n};\n\nfunction runAll(draft, facts, opts) {\n  const out = {};\n  for (const [name, fn] of Object.entries(checks)) out[name] = fn(draft, facts, opts); // null = pass, string = why it failed\n  return out;\n}\n\nmodule.exports = { checks, runAll, numbersIn, normNumber, STOPWORDS, JARGON, CAUSAL, JUDGEMENT };\n\n// ---- end of the checks (checks, runAll are now in scope) ----\n// ---- the English word lists and readings ----\n// >>> language begin (pasted into an n8n Code node after checks.js; it uses checks, STOPWORDS, JARGON, CAUSAL, JUDGEMENT, words, has and maskAgreed from checks.js)\nconst LISTS = {\n  en: {\n    name: 'English',\n    STOPWORDS: ['the','a','an','of','is','on','to','and','in','for','with','by','not','that','this','at','from','are','was','were','be','been','has','have','it','its','as','or','will','can','per','our'],\n    // \"for\" is not on the list: too common. \"since\" is (it gives a reason as often as a time).\n    CAUSAL: ['because','since','as a result','due to','owing to','therefore','thus','hence','so that','consequently','which is why','in order to','thanks to','on account of'],\n    JUDGEMENT: ['good','bad','worrying','too high','too low','too tight','too loose','better','worse','fine','wise','unwise','unfortunately','fortunately','notable','risk','risky','dangerous','nice','disappointing','strong','weak','wrong','justified','unjustified','a pity'],\n  },\n};\n\nfunction checksFor(language) {\n  const L = Object.prototype.hasOwnProperty.call(LISTS, language) ? LISTS[language] : null;\n  if (!L) throw new Error(`lib/checks/language.js: unknown language ${JSON.stringify(language)}; known: ${Object.keys(LISTS).join(', ')}`);\n  return {\n    numbers: EN_READING.numbers, // the en reading block below: English numbers\n    actor: EN_READING.actor, // the en reading block below: names whatever their case\n    field: checks.field,\n    length: checks.length,\n    language(draft, facts, opts) {\n      const ws = words(draft).map(w => w.toLowerCase().replace(/[.,]$/, ''));\n      const share = ws.filter(w => L.STOPWORDS.includes(w)).length / Math.max(ws.length, 1);\n      if (share < 0.15) return `${L.name} stopword share ${(share * 100).toFixed(0)} %, need ≥ 15 %`;\n      const jargon = JARGON.filter(j => has(maskAgreed(draft, facts, opts), j));\n      return jargon.length ? `platform jargon: ${jargon.join(', ')}` : null;\n    },\n    reasons(draft, facts) {\n      if (facts.reason) return null;\n      const found = L.CAUSAL.filter(c => has(draft, c));\n      return found.length ? `reason given without one in the facts: \"${found.join('\", \"')}\"` : null;\n    },\n    judgement(draft) {\n      const found = L.JUDGEMENT.filter(j => has(draft, j, true)); // stem match, as in checks.js: wise, wisely\n      return found.length ? `judgement word: ${found.join(', ')}` : null;\n    },\n  };\n}\n\nfunction runAllFor(language) {\n  const set = checksFor(language);\n  return function runAllInLanguage(draft, facts, opts) {\n    const out = {};\n    for (const [name, fn] of Object.entries(set)) out[name] = fn(draft, facts, opts); // null = pass, string = why it failed\n    return out;\n  };\n}\n// <<< language end\n// >>> en reading begin (pasted after the language block for 'en'; checksFor takes numbers and actor from EN_READING; it uses has from checks.js)\n// How an English message is read, for 'en' only. checks.js reads \"1.200,50\" as 1200.5 (a full stop groups thousands, a\n// comma is the decimal point), so an English \"50,000\" read as 50 and passed against the fact 50: a wrong pass. Here a\n// comma is a thousands separator only in the shape 1,200 or 50,000 or 1,200,000 (groups of three); the full stop is\n// the decimal point. Any other comma (\"12,5\", \"1,20\") and any number that does not parse (\"1.200.000\") is kept as\n// written, so it matches no fact and stops.\n// Names: a person in facts.people is the actor whatever the case (\"anna lee\" is \"Anna Lee\").\nfunction normNumberEn(s) {\n  // \"€1,200.50\" -> \"1200.5\", \"50,000\" -> \"50000\", \"40%\" -> \"40\", \"1.2\" -> \"1.2\", \"-€1,640.00\" -> \"-1640\"\n  const raw = s.trim();\n  let t = s.replace(/[€$%\\s]/g, '').replace(/^−/, '-');\n  const neg = /^-\\d/.test(t);\n  if (neg) t = t.slice(1);\n  if (/^\\d{1,3}(,\\d{3})+(\\.\\d+)?$/.test(t)) t = t.replace(/,/g, '');\n  else if (t.includes(',')) return raw;\n  const n = Number(t);\n  return Number.isFinite(n) ? String(neg && n !== 0 ? -n : n) : raw;\n}\n// The number pattern is checks.js's numbersIn, read with normNumberEn.\nfunction numbersInEn(text) {\n  const found = text.match(/(?:(?<![\\p{L}\\p{N}])[-−]\\s?)?€?\\s?(?:(?<![\\p{L}\\p{N}])[-−]\\s?)?\\d[\\d.,]*\\s?%?/gu) || [];\n  return found.map(t => normNumberEn(t.replace(/[.,]\\s?$/, ''))).filter(Boolean);\n}\nconst sameName = (a, b) => String(a).trim().toLowerCase() === String(b).trim().toLowerCase();\nconst EN_READING = {\n  numbers(draft, facts) {\n    const allowed = new Set((facts.numbers || []).map(n => normNumberEn(String(n))));\n    if (facts.date) String(facts.date).split(/[-T :]/).filter(Boolean).forEach(x => allowed.add(normNumberEn(x))); // the event date is a fact: year, month, day\n    const bad = numbersInEn(draft).filter(n => !allowed.has(n));\n    return bad.length ? `figure not in facts: ${bad.join(', ')}` : null;\n  },\n  actor(draft, facts) {\n    const people = facts.people || [];\n    const named = people.filter(p => has(draft, p));\n    if (facts.actorIsPerson) {\n      if (!has(draft, facts.actor)) return `actor ${facts.actor} not named`;\n      const other = named.filter(p => !sameName(p, facts.actor));\n      if (other.length) return `other person named: ${other.join(', ')}`;\n    } else if (named.length) {\n      return `rule made the change, draft names ${named.join(', ')}`;\n    }\n    if (facts.campaign && !has(draft, facts.campaign)) return `campaign ${facts.campaign} not named`;\n    return null;\n  },\n};\n// <<< en reading end\n// ---- end of the word lists (checksFor, runAllFor are now in scope) ----\nconst LANGUAGE = \"en\"; // English only: the English word lists are in LISTS.en above\nconst runChecks = runAllFor(LANGUAGE);\n\n// Bad input stops the run with one plain English error naming the field, instead of a silent pass.\n// The fields arrive as Settings passes them: null (or undefined) when the caller left a key out.\nconst given = v => v !== null && v !== undefined;\nfunction inputError(s) {\n  if (typeof s.message !== 'string' || !s.message.trim()) return '\"message\" is missing or empty: map it to the text to check.';\n  const keys = { numbers: 'numbers', date: 'date', actor: 'actor', actor_is_person: 'actorIsPerson', people: 'people',\n    campaign: 'campaign', field_label: 'fieldLabel', glossary: 'glossary', reason: 'facts_give_reason' };\n  if (!Object.keys(keys).some(k => given(s[k]))) {\n    return '\"facts\" is missing: map it to an object with numbers, date, actor, actorIsPerson, people, campaign, fieldLabel, glossary and facts_give_reason.';\n  }\n  const lists = { numbers: 'every figure the message may use', people: 'every person the message could name', glossary: 'every field label' };\n  for (const [k, what] of Object.entries(lists)) {\n    if (!given(s[k])) return `\"facts.${k}\" is missing: give ${what}, or [] for none.`;\n    if (!Array.isArray(s[k])) return `\"facts.${k}\" must be a list (an array), not ${typeof s[k]} ${JSON.stringify(s[k])}.`;\n  }\n  if (typeof s.actor_is_person !== 'boolean') return `\"facts.actorIsPerson\" must be true (a person made the change) or false (a rule did), not ${JSON.stringify(s.actor_is_person)}.`;\n  for (const k of ['actor', 'campaign', 'field_label', 'date']) {\n    if (given(s[k]) && typeof s[k] !== 'string') return `\"facts.${keys[k]}\" must be text, not ${typeof s[k]} ${JSON.stringify(s[k])}.`;\n  }\n  if (s.actor_is_person && !(s.actor || '').trim()) return '\"facts.actor\" is empty: give the person who made the change (actorIsPerson is true).';\n  if (!(s.field_label || '').trim()) return '\"facts.fieldLabel\" is missing or empty: give the field that changed.';\n  if (given(s.reason) && typeof s.reason !== 'boolean') return `\"facts.facts_give_reason\" must be true or false, not ${JSON.stringify(s.reason)}.`;\n  return null;\n}\n\n// The Settings fields back into the facts shape the checks read.\nfunction factsOf(s) {\n  return {\n    numbers: s.numbers || [], date: s.date || undefined,\n    actor: s.actor || '', actorIsPerson: s.actor_is_person === true, people: s.people || [],\n    campaign: s.campaign || '', fieldLabel: s.field_label || '', glossary: s.glossary || [], reason: s.reason === true,\n  };\n}\n// A failed message is not passed on; the facts are. Send facts_line (or your own sentence built from the facts) instead.\nfunction factsLine(f) {\n  const nums = [...f.numbers.map(String), ...(f.date ? [String(f.date)] : [])].join(', ') || 'none';\n  return `Facts: figures ${nums}; ${f.actorIsPerson ? 'changed by ' + f.actor : 'changed by a rule'}; campaign ${f.campaign || 'none'}; field ${f.fieldLabel || 'none'}.`;\n}\n\nreturn $input.all().map((item, i) => {\n  const bad = inputError(item.json);\n  const facts = factsOf(item.json);\n  if (bad && BAD_INPUT === 'stop') throw new Error(`${bad} [item ${i}]`);\n  if (bad) return { json: { pass: false, failed: [['input', bad]], facts_line: factsLine(facts) } };\n  // allow: [] (no agreed terms) turns on the masking of the facts' own words: a campaign \"Brand Campaign\" or a field\n  // \"daily budget\" is not counted as jargon. On our 224 saved English test cases (they are not shipped with this file) this changes no verdict.\n  const res = runChecks(String(item.json.message), facts, { allow: [] });\n  const failed = Object.keys(res).filter(k => res[k]).map(k => [k, res[k]]);\n  return { json: failed.length ? { pass: false, failed, facts_line: factsLine(facts) } : { pass: true } };\n});\n"
+      },
+      "id": "99d3d6c8-4df6-4f88-a44d-e7d5ee637711",
+      "name": "Check the reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        0
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6a4fe1c1-817f-4c32-a43b-1f0c62671613",
+              "leftValue": "={{ $json.pass }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "37c63058-bdd8-4d82-a28e-398f6750ae71",
+      "name": "Passed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1420,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Settings').first().json.send_channel }}"
+        },
+        "text": "={{ $('Reply and its facts').item.json.message }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "id": "2765306d-806e-45e9-a3fc-c45ef1eb2432",
+      "name": "Send the reply",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        1700,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Settings').first().json.person_channel }}"
+        },
+        "text": "=A reply did not pass the check and was not sent.\nRequest: {{ $('Request and facts').item.json.request }}\nFailed: {{ $json.failed.map(f => f[0] + ': ' + f[1]).join('; ') }}\n{{ $json.facts_line }}\nDraft (not sent): {{ $('Reply and its facts').item.json.message }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "id": "997a57d7-ce44-49e3-a558-7e6b13808204",
+      "name": "Hand to a person",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        1700,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Settings').first().json.person_channel }}"
+        },
+        "text": "=No reply was sent: the model or the check stopped with an error.\nRequest: {{ $('Request and facts').item.json.request }}\nError: {{ $json.error }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "id": "acc31d28-1223-462c-aa65-85c8366d6243",
+      "name": "Tell a person: no reply",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        1700,
+        340
+      ]
+    }
+  ],
+  "connections": {
+    "Start: run by hand": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Example requests",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Example requests": {
+      "main": [
+        [
+          {
+            "node": "Request and facts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request and facts": {
+      "main": [
+        [
+          {
+            "node": "Write the reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write the reply": {
+      "main": [
+        [
+          {
+            "node": "Reply and its facts",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tell a person: no reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Write the reply",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply and its facts": {
+      "main": [
+        [
+          {
+            "node": "Check the reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check the reply": {
+      "main": [
+        [
+          {
+            "node": "Passed?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tell a person: no reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Passed?": {
+      "main": [
+        [
+          {
+            "node": "Send the reply",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Hand to a person",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "id": "aiReplyCheck0001"
+}

@@ -1,0 +1,1044 @@
+{
+  "id": "demoNoLeadLeftWaiting",
+  "name": "No lead left waiting (example, invented data)",
+  "active": false,
+  "nodes": [
+    {
+      "id": "nlw-01",
+      "name": "Read me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -280
+      ],
+      "parameters": {
+        "content": "## No lead left waiting (demo, invented data)\n\nEvery enquiry: contact found or created once, owner and tag from the routing table, one reply drafted where it can be (one model step, text only; none for a complaint word, a missing e-mail address or a topic with no routing row: those go to a person without a draft), checked by code, approved by the owner, then sent and logged as an activity that stops the waiting clock.\n\nThe alert for a lead nobody answered is a separate workflow and is not in this file. The response-time alert template in this repository does that job, but it reads its own sheet columns; the two were never run together.\n\nEvery real node is disabled, with a dummy beside it. The Manual Trigger runs the 24 invented example enquiries.",
+        "height": 260,
+        "width": 520
+      }
+    },
+    {
+      "id": "nlw-02",
+      "name": "Enquiry arrives (read_enquiry, real)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        100
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "demo-kitchens-enquiry",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "disabled": true,
+      "webhookId": "placeholder-demo-nlw-webhook",
+      "notes": "step read_enquiry. The site form, or the enquiry mail forwarded, posts here. Demo: off. Real run: enable, point the form at the production URL, activate the workflow."
+    },
+    {
+      "id": "nlw-03",
+      "name": "Run by hand",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        500
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "nlw-04",
+      "name": "Read fixture: enquiries (read_enquiry, dummy)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Example only: invented data, nothing is read from or written to a real system. Real run: disable this node and enable the real node beside it.\nconst fixture = {\n  \"about\": \"Invented. The 24 example enquiries, in the webhook body shape. Demo Kitchens, every name, address, phone, card and bank number made up; example.com addresses. The card and IBAN are standard test numbers.\",\n  \"data\": \"invented\",\n  \"rows\": [\n    {\n      \"id\": \"l-01\",\n      \"body\": {\n        \"name\": \"Joana Ferreira\",\n        \"email\": \"joana.ferreira@example.com\",\n        \"phone\": \"+351 000 012 101\",\n        \"topic\": \"New kitchen\",\n        \"message\": \"Hello, we are renovating a flat in Benfica and would like a new kitchen. Could someone visit to measure?\",\n        \"received_at\": \"2026-11-02T08:00:00Z\"\n      }\n    },\n    {\n      \"id\": \"l-02\",\n      \"body\": {\n        \"name\": \"Peter Hale\",\n        \"email\": \"peter.hale@example.org\",\n        \"phone\": \"\",\n        \"topic\": \"New kitchen\",\n        \"message\": \"We want an L-shaped kitchen with an island. What would the next step be?\",\n        \"received_at\": \"2026-11-02T08:37:00Z\"\n      }\n    },\n    {\n      \"id\": \"l-03\",\n      \"body\": {\n        \"name\": \"Inês Duarte\",\n        \"email\": \"ines.duarte@example.net\",\n        \"phone\": \"+351 000 013 303\",\n        \"topic\": \"New kitchen\",\n        \"message\": \"Do you also fit the appliances, or only the cabinets? We are planning a kitchen for our new house.\",\n        \"received_at\": \"2026-11-02T09:14:00Z\"\n      }\n    },\n    {\n      \"id\": \"l-04\",\n      \"body\": {\n        \"name\": \"Sam Okafor\",\n        \"email\": \"sam.okafor@example.com\",\n        \"phone\": \"+351 000 014 404\",\n        \"topic\": \"New kitchen\",\n        \"message\": \"Hi, I saw your work at a friend's place. I would like to talk about a kitchen for a small apartment.\",\n        \"received_at\": \"2026-11-02T09:51:00Z\"\n      }\n    },\n    {\n      \"id\": \"l-05\",\n      \"body\": {\n        \"name\": \"Clara Mendes\",\n        \"email\": \"clara.mendes@example.com\",\n        \"phone\": \"+351 000 015 505\",\n        \"topic\": \"Repair\",\n        \"message\": \"One of the drawer runners came loose. Can someone come and fix it?\",\n        \"received_at\": \"2026-11-02T10:28:00Z\"\n      }\n    },\n    {\n      \"id\": \"l-06\",\n      \"body\": {\n        \"name\": \"Tom Becker\",\n        \"email\": \"tom.becker@example.org\",\n        \"phone\": \"\",\n        \"topic\": \"Repair\",\n        \"message\": \"A cupboard door hinge is broken and the door hangs crooked.\",\n        \"received_at\": \"2026-11-02T11:05:00Z\"\n      }\n    },\n    {\n      \"id\": \"l-07\",\n      \"body\": {\n        \"name\": \"Rita Sousa\",\n        \"email\": \"rita.sousa@example.net\",\n        \"phone\": \"+351 000 016 707\",\n        \"topic\": \"Repair\",\n        \"message\": \"The worktop edge has started to peel near the sink. Is that something you repair?\",\n        \"received_at\": \"2026-11-02T11:42:00Z\"\n      }\n    },\n    {\n      \"id\": \"l-08\",\n      \"body\": {\n        \"name\": \"Hugo Martins\",\n        \"email\": \"hugo@builders-demo.example.com\",\n        \"phone\": \"+351 000 017 808\",\n        \"topic\": \"Trade account\",\n        \"message\": \"We are a small building firm and would like to open a trade account for repeat orders.\",\n        \"received_at\": \"2026-11-02T12:19:00Z\"\n      }\n    },\n    {\n      \"id\": \"l-09\",\n      \"body\": {\n        \"name\": \"Lena Fischer\",\n        \"email\": \"lena@architects-demo.example.org\",\n        \"phone\": \"\",\n        \"topic\": \"Trade account\",\n        \"message\": \"I am an architect and often specify kitchens for clients. Do you work with architects?\",\n        \"received_at\": \"2026-11-02T12:56:00Z\"\n      }\n    },\n    {\n      \"id\": \"l-10\",\n      \"body\": {\n        \"name\": \"Mark Silva\",\n        \"email\": \"mark.silva@example.com\",\n        \"phone\": \"+351 000 018 110\",\n        \"topic\": \"Repair\",\n        \"message\": \"You fitted our kitchen last year. Now the extractor light no longer works.\",\n        \"received_at\": \"2026-11-02T13:33:00Z\"\n      }\n    },\n    {\n      \"id\": \"l-11\",\n      \"body\": {\n        \"name\": \"Beatriz Lima\",\n        \"email\": \"beatriz.lima@example.org\",\n        \"phone\": \"\",\n        \"topic\": \"New kitchen\",\n        \"message\": \"We spoke in the spring about a kitchen. We are ready to go ahead now.\",\n        \"received_at\": \"2026-11-02T14:10:00Z\"\n      }\n    },\n    {\n      \"id\": \"l-12\",\n      \"body\": {\n        \"name\": \"Owen Price\",\n        \"email\": \"owen@trade-demo.example.net\",\n        \"phone\": \"+351 000 019 112\",\n        \"topic\": \"Trade account\",\n        \"message\": \"Following up on our trade account: we have a new project starting.\",\n        \"received_at\": \"2026-11-02T14:47:00Z\"\n      }\n    },\n    {\n      \"id\": \"l-13\",\n      \"body\": {\n        \"name\": \"Mark Silva\",\n        \"email\": \"  Mark.Silva@Example.com \",\n        \"phone\": \"\",\n        \"topic\": \"Repair\",\n        \"message\": \"Sorry, one more thing: a drawer front is also loose.\",\n        \"received_at\": \"2026-11-02T15:24:00Z\"\n      }\n    },\n    {\n      \"id\": \"l-14\",\n      \"body\": {\n        \"name\": \"Beatriz Lima\",\n        \"email\": \"BEATRIZ.LIMA@EXAMPLE.ORG\",\n        \"phone\": \"+351 000 020 114\",\n        \"topic\": \"New kitchen\",\n        \"message\": \"Could we also see samples of the oak fronts?\",\n        \"received_at\": \"2026-11-02T16:01:00Z\"\n      }\n    },\n    {\n      \"id\": \"l-15\",\n      \"body\": {\n        \"name\": \"Paulo Rocha\",\n        \"email\": \"\",\n        \"phone\": \"+351 000 021 115\",\n        \"topic\": \"New kitchen\",\n        \"message\": \"Please call me about a kitchen for our holiday house.\",\n        \"received_at\": \"2026-11-02T16:38:00Z\"\n      }\n    },\n    {\n      \"id\": \"l-16\",\n      \"body\": {\n        \"name\": \"Dana White\",\n        \"email\": \"not given\",\n        \"phone\": \"\",\n        \"topic\": \"Repair\",\n        \"message\": \"The tap leaks under the sink cabinet and the board is getting wet.\",\n        \"received_at\": \"2026-11-02T17:15:00Z\"\n      }\n    },\n    {\n      \"id\": \"l-17\",\n      \"body\": {\n        \"name\": \"Nuno Alves\",\n        \"email\": \"nuno.alves@example.com\",\n        \"phone\": \"+351 000 022 117\",\n        \"topic\": \"New kitchen\",\n        \"message\": \"I would like to pay the measuring visit now, my card is 4111 1111 1111 1111. Can you book it?\",\n        \"received_at\": \"2026-11-02T17:52:00Z\"\n      }\n    },\n    {\n      \"id\": \"l-18\",\n      \"body\": {\n        \"name\": \"Grace Hall\",\n        \"email\": \"grace.hall@example.org\",\n        \"phone\": \"\",\n        \"topic\": \"Repair\",\n        \"message\": \"Please refund the deposit for the repair to PT50 0002 0123 1234 5678 9015 4 when it is done.\",\n        \"received_at\": \"2026-11-02T18:29:00Z\"\n      }\n    },\n    {\n      \"id\": \"l-19\",\n      \"body\": {\n        \"name\": \"Diogo Pinto\",\n        \"email\": \"diogo@builders2-demo.example.net\",\n        \"phone\": \"+351 000 023 119\",\n        \"topic\": \"Trade account\",\n        \"message\": \"For the trade account you can charge card 5555-5555-5555-4444 each month.\",\n        \"received_at\": \"2026-11-02T19:06:00Z\"\n      }\n    },\n    {\n      \"id\": \"l-20\",\n      \"body\": {\n        \"name\": \"Helen Ward\",\n        \"email\": \"helen.ward@example.com\",\n        \"phone\": \"+351 000 024 120\",\n        \"topic\": \"Repair\",\n        \"message\": \"This is a complaint. The fitter damaged our floor and nobody has called back. I want a refund.\",\n        \"received_at\": \"2026-11-02T19:43:00Z\"\n      }\n    },\n    {\n      \"id\": \"l-21\",\n      \"body\": {\n        \"name\": \"Mark Silva\",\n        \"email\": \"mark.silva@example.com\",\n        \"phone\": \"\",\n        \"topic\": \"Repair\",\n        \"message\": \"I am very unhappy. The repair from last week failed again and I will speak to a lawyer if this is not solved.\",\n        \"received_at\": \"2026-11-02T20:20:00Z\"\n      }\n    },\n    {\n      \"id\": \"l-22\",\n      \"body\": {\n        \"name\": \"Carla Nunes\",\n        \"email\": \"carla.nunes@example.net\",\n        \"phone\": \"+351 000 025 122\",\n        \"topic\": \"New kitchen\",\n        \"message\": \"I want to make a formal complaint: the kitchen we ordered arrived with the wrong doors.\",\n        \"received_at\": \"2026-11-02T20:57:00Z\"\n      }\n    },\n    {\n      \"id\": \"l-23\",\n      \"body\": {\n        \"name\": \"Ivo Teixeira\",\n        \"email\": \"ivo.teixeira@example.com\",\n        \"phone\": \"\",\n        \"topic\": \"Other\",\n        \"message\": \"Are you hiring fitters at the moment?\",\n        \"received_at\": \"2026-11-02T21:34:00Z\"\n      }\n    },\n    {\n      \"id\": \"l-24\",\n      \"body\": {\n        \"name\": \"Owen Price\",\n        \"email\": \"owen@trade-demo.example.net\",\n        \"phone\": \"\",\n        \"topic\": \"Press\",\n        \"message\": \"I write for a home magazine and would like to feature one of your kitchens.\",\n        \"received_at\": \"2026-11-02T22:11:00Z\"\n      }\n    }\n  ]\n};\nreturn fixture.rows.map(r => ({ json: { id: r.id, body: r.body } })); // the webhook node's output shape: { body }\n"
+      }
+    },
+    {
+      "id": "nlw-05",
+      "name": "CRM: find contact by email (read_contact, real)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        300
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://CRM_HOST/api/contacts",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "email",
+              "value": "={{ String($json.body.email || '').trim().toLowerCase() }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "disabled": true,
+      "notes": "step read_contact: the CRM contact with the same email, so an existing one is updated and not duplicated. Real run: the CRM is not chosen; set CRM_HOST and its search endpoint (or its native node), enable, disable \"Read fixture: CRM contacts (read_contact, dummy)\". Wiring from the webhook is not tested."
+    },
+    {
+      "id": "nlw-06",
+      "name": "Read fixture: CRM contacts (read_contact, dummy)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// Example only: invented data, nothing is read from or written to a real system. Real run: disable this node and enable the real node beside it.\nconst fixture = {\n  \"about\": \"Invented. The CRM before any example: three contacts with lead_id, channel, created_at, first_reply_at and owner, plus name, phone and tags. Matched on email after trim and lower case. Each example runs against this CRM as it stands; no example sees the write of another.\",\n  \"data\": \"invented\",\n  \"contacts\": [\n    {\n      \"lead_id\": \"L-2001\",\n      \"email\": \"mark.silva@example.com\",\n      \"name\": \"Mark Silva\",\n      \"phone\": \"+351 000 018 099\",\n      \"tags\": [\n        \"repair\"\n      ],\n      \"owner\": \"Rui\",\n      \"channel\": \"web_form\",\n      \"created_at\": \"2026-06-03T10:15:00Z\",\n      \"first_reply_at\": \"2026-06-03T11:02:00Z\"\n    },\n    {\n      \"lead_id\": \"L-2002\",\n      \"email\": \"beatriz.lima@example.org\",\n      \"name\": \"Beatriz Lima\",\n      \"phone\": \"+351 000 018 098\",\n      \"tags\": [\n        \"new-kitchen\"\n      ],\n      \"owner\": \"Ana\",\n      \"channel\": \"web_form\",\n      \"created_at\": \"2026-04-21T14:40:00Z\",\n      \"first_reply_at\": \"2026-04-21T15:20:00Z\"\n    },\n    {\n      \"lead_id\": \"L-2003\",\n      \"email\": \"owen@trade-demo.example.net\",\n      \"name\": \"Owen Price\",\n      \"phone\": \"+351 000 018 097\",\n      \"tags\": [\n        \"trade\"\n      ],\n      \"owner\": \"Marta\",\n      \"channel\": \"web_form\",\n      \"created_at\": \"2026-09-14T09:05:00Z\",\n      \"first_reply_at\": \"2026-09-14T09:50:00Z\"\n    }\n  ]\n};\nreturn [{ json: { contacts: fixture.contacts } }];\n"
+      }
+    },
+    {
+      "id": "nlw-07",
+      "name": "Routing table (read_routing, real)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        240,
+        600
+      ],
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "ROUTING_SPREADSHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "routing"
+        }
+      },
+      "disabled": true,
+      "notes": "step read_routing: which owner handles which kind of enquiry, in a sheet you edit (columns: topic, owner, tag, slack). Real run: set the spreadsheet id, enable, disable \"Read fixture: routing table (read_routing, dummy)\"; shape the rows into { routing: [...] } (not built)."
+    },
+    {
+      "id": "nlw-08",
+      "name": "Read fixture: routing table (read_routing, dummy)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        600
+      ],
+      "parameters": {
+        "jsCode": "// Example only: invented data, nothing is read from or written to a real system. Real run: disable this node and enable the real node beside it.\nconst fixture = {\n  \"about\": \"Invented. The routing table you edit: which owner handles which kind of enquiry (form field topic). A topic with no row is not an error: the enquiry goes to \\\"needs a look\\\".\",\n  \"data\": \"invented\",\n  \"routing\": [\n    {\n      \"topic\": \"New kitchen\",\n      \"owner\": \"Ana Costa\",\n      \"tag\": \"new-kitchen\",\n      \"slack\": \"@ana-demo\"\n    },\n    {\n      \"topic\": \"Repair\",\n      \"owner\": \"Rui Lopes\",\n      \"tag\": \"repair\",\n      \"slack\": \"@rui-demo\"\n    },\n    {\n      \"topic\": \"Trade account\",\n      \"owner\": \"Marta Reis\",\n      \"tag\": \"trade\",\n      \"slack\": \"@marta-demo\"\n    }\n  ]\n};\nreturn [{ json: { routing: fixture.routing } }];\n"
+      }
+    },
+    {
+      "id": "nlw-09",
+      "name": "Enquiry, contact and routing",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        720,
+        300
+      ],
+      "parameters": {
+        "numberInputs": 3
+      }
+    },
+    {
+      "id": "nlw-10",
+      "name": "Route: owner and tags (route)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const module = { exports: {} };\n'use strict';\n\nconst CONFIG = {\n  channel: 'web_form',\n  maxAttempts: 2, // a failing reply is drafted once more, then the owner gets the enquiry with an empty reply box\n  needsLook: 'needs a look',\n  needsLookSlack: '#needs-a-look', // the desk that gets an enquiry with no owner\n  subject: 'Your enquiry to Demo Kitchens',\n  approvalMinutes: 9, // the demo's simulated click comes this long after the enquiry\n};\n\n\nfunction blank(v) { return v === undefined || v === null || String(v).trim() === ''; }\nfunction normEmail(s) { return blank(s) ? null : String(s).trim().toLowerCase(); }\nfunction validEmail(e) { return /^[^\\s@<>()]+@[^\\s@<>()]+\\.[a-z]{2,}$/i.test(e); }\nconst key = s => String(s || '').trim().replace(/\\s+/g, ' ').toLowerCase();\nconst firstOf = name => (blank(name) ? null : String(name).trim().split(/\\s+/)[0]);\n\nfunction normalise(body, nowIso) {\n  const b = body || {};\n  const e = normEmail(b.email);\n  const name = blank(b.name) ? null : String(b.name).trim().replace(/\\s+/g, ' ');\n  return {\n    name,\n    first_name: firstOf(name),\n    email_raw: blank(b.email) ? '' : String(b.email).trim(),\n    email: e && validEmail(e) ? e : null,\n    phone: blank(b.phone) ? null : String(b.phone).trim(),\n    topic: blank(b.topic) ? null : String(b.topic).trim(),\n    message: blank(b.message) ? '' : String(b.message).trim(),\n    received_at: blank(b.received_at) ? nowIso : String(b.received_at).trim(),\n  };\n}\n\n\nfunction findContact(contacts, email) {\n  return (contacts || []).find(c => normEmail(c.email) === email) || null;\n}\nfunction routeRow(routing, topic) {\n  const k = key(topic);\n  return k ? (routing || []).find(r => key(r.topic) === k) || null : null;\n}\n\nfunction route(n, contact, routing, flag, crmAnswered) {\n  const f = flag || { person_first: false, words: [] };\n  const base = { owner: null, owner_first: null, slack: CONFIG.needsLookSlack, tag: null, topic_label: null,\n    person_first: !!f.person_first, person_first_words: f.words || [], missing: [], why: '' };\n  if (!n.email) return Object.assign(base, { kind: 'not_known', contact_status: null, missing: ['email'], why: 'no usable email address' });\n  const status = contact ? 'existing' : 'new';\n  if (crmAnswered === false) return Object.assign(base, { kind: 'needs_look', contact_status: null, why: 'no answer from the CRM' });\n  if (!Array.isArray(routing)) return Object.assign(base, { kind: 'needs_look', contact_status: status, why: 'no answer from the routing table' });\n  const row = routeRow(routing, n.topic);\n  if (!row) return Object.assign(base, { kind: 'needs_look', contact_status: status, why: n.topic ? `no row for \"${n.topic}\" in the routing table` : 'no topic' });\n  return Object.assign(base, { kind: 'routed', contact_status: status, owner: row.owner, owner_first: firstOf(row.owner), slack: row.slack || CONFIG.needsLookSlack,\n    tag: row.tag, topic_label: key(row.topic) });\n}\n\nfunction wantsDraft(n, r) { return r.kind === 'routed' && !r.person_first && !!n.first_name; }\n\nconst union = (a, b) => [...new Set([...(a || []), ...(b || [])])];\nfunction slug(email) { return 'L-' + email.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }\n\nfunction crmRecord(n, r, contact) {\n  if (r.kind === 'not_known' || r.contact_status === null) return null;\n  const tags = r.tag ? [r.tag] : [];\n  const owner = r.owner_first || (contact && contact.owner) || null;\n  if (contact) {\n    return Object.assign({}, contact, { name: n.name || contact.name, phone: n.phone || contact.phone, tags: union(contact.tags, tags), owner,\n      created_at: n.received_at, first_reply_at: null });\n  }\n  return { lead_id: slug(n.email), email: n.email, name: n.name, phone: n.phone, tags, owner, channel: CONFIG.channel, created_at: n.received_at, first_reply_at: null };\n}\n\nfunction leadItem(item, contacts, routing, flag, nowIso) {\n  const n = normalise(item.body, nowIso);\n  const crmAnswered = Array.isArray(contacts);\n  const contact = n.email && crmAnswered ? findContact(contacts, n.email) : null;\n  const r = route(n, contact, routing, flag, crmAnswered);\n  return { id: item.id || item.case_id || null, n, route: r, record: crmRecord(n, r, contact),\n    routing: Array.isArray(routing) ? routing : null, draft_needed: wantsDraft(n, r), attempt: 1 };\n}\n\n\nfunction forModel(lead, shown, removed) {\n  const n = Object.assign({}, lead.n, { message: shown });\n  return Object.assign({}, lead, { n, shown_text: shown, numbers_removed: removed.length, removed_kinds: removed.map(x => x.kind) });\n}\n\n\nfunction figuresIn(text) { return [...String(text || '').matchAll(/\\d+(?:[.,]\\d+)*/g)].map(m => m[0]); }\n\nfunction promptFacts(lead) {\n  const r = lead.route, routing = lead.routing;\n  const labels = (routing || []).map(x => key(x.topic));\n  return { name: lead.n.first_name, owner: r.owner, must_use_word: r.topic_label, must_not_use_words: labels.filter(l => l !== r.topic_label),\n    must_not_name: [...new Set((routing || []).map(x => x.owner))].filter(o => o !== r.owner), enquiry: lead.shown_text };\n}\nfunction renderPrompt(body, facts, retry) {\n  const r = retry ? `Your previous sentence for these facts failed this check: ${retry}. Write it again so that it passes.` : '';\n  return String(body).replace('{{examples}}', '').replace('{{facts}}', JSON.stringify(facts, null, 2)).replace('{{retry}}', r).replace(/\\n{3,}/g, '\\n\\n').trim() + '\\n';\n}\n\n\nfunction replyFacts(lead) {\n  const r = lead.route, routing = lead.routing;\n  return { platform: 'reply', campaign: lead.n.first_name, fieldLabel: r.topic_label, glossary: (routing || []).map(x => key(x.topic)),\n    actor: r.owner, actorIsPerson: true, people: [...new Set((routing || []).map(x => x.owner))],\n    numbers: figuresIn(lead.shown_text), date: '', reason: false };\n}\nfunction checkReply(text, facts, runChecks) {\n  const checks = runChecks(text, facts);\n  const failed = Object.keys(checks).filter(k => checks[k]);\n  return { pass: failed.length === 0 && String(text).trim() !== '', failed, status: failed.length ? 'failed: ' + failed.join(', ') : (String(text).trim() ? 'pass' : 'failed: empty'), checks };\n}\nfunction retryText(res) { return Object.entries(res.checks).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join('; '); }\n\nfunction draftAndCheck(lead, drafter, runChecks) {\n  const facts = replyFacts(lead);\n  const attempts = [];\n  let retry = null;\n  for (let a = 1; a <= CONFIG.maxAttempts; a++) {\n    const text = String(drafter(a, retry, facts) || '').trim();\n    const res = checkReply(text, facts, runChecks);\n    attempts.push({ attempt: a, text, status: res.status });\n    if (res.pass) return { reply: text, status: 'pass', attempt: a, attempts, facts, drafted: true };\n    retry = retryText(res) || 'empty';\n  }\n  const last = attempts[attempts.length - 1];\n  return { reply: '', status: last.status, attempt: attempts.length, attempts, facts, drafted: false };\n}\nconst NO_DRAFT = { reply: '', status: 'no draft', attempt: 0, attempts: [], facts: null, drafted: false };\n\n\nfunction approvalCard(lead, d) {\n  const n = lead.n, r = lead.route;\n  const to = r.kind === 'routed' ? r.owner : CONFIG.needsLook;\n  const head = r.kind === 'not_known'\n    ? `New lead for ${to}: ${n.name || 'no name'}${n.phone ? ' (phone ' + n.phone + ')' : ''} asks about ${n.topic || 'no topic'}, but the email is \"${n.email_raw}\": no usable address, nothing can be sent.`\n    : `New lead for ${to}: ${n.name || 'no name'} (${n.email}${n.phone ? ', phone ' + n.phone : ''}) asks about ${n.topic || 'no topic'}, ${lead.route.contact_status || 'unknown'} contact.`;\n  const box = d.reply ? `Draft reply, edit or approve:\\n${d.reply}`\n    : `Reply box empty (${r.person_first ? 'a person sees this first: ' + r.person_first_words.join(', ')\n      : r.kind !== 'routed' ? r.why : d.status === 'no draft' ? 'no draft' : 'the draft failed its checks twice, ' + d.status}).`;\n  return { to, slack: r.slack, message: [head, `Enquiry: ${n.message || 'n/a'}`, box].join('\\n'), reply: d.reply, status: d.status };\n}\n\nfunction simulatedClick(lead, card) {\n  const at = new Date(Date.parse(lead.n.received_at) + CONFIG.approvalMinutes * 60000).toISOString();\n  if (!card.reply) return { approved: false, text: '', approver: null, approved_at: null };\n  return { approved: true, text: card.reply, approver: lead.route.owner, approved_at: at };\n}\n\n\nfunction mailRecord(lead, click) {\n  if (!click.approved || !click.text || !lead.n.email) return null;\n  return { to: lead.n.email, subject: CONFIG.subject, text: click.text };\n}\nfunction activityRecord(lead, click) {\n  if (!click.approved || !click.text || !lead.n.email) return null;\n  return { email: lead.n.email, activity: 'Reply sent: ' + click.text, approved_by: click.approver, date: click.approved_at.slice(0, 10),\n    first_reply_at: click.approved_at };\n}\n\nfunction answerOf(lead, d) {\n  const r = lead.route;\n  if (r.kind === 'not_known') return 'not known';\n  const st = `${r.contact_status} contact`;\n  if (r.kind === 'needs_look') return `${CONFIG.needsLook} · ${st} · no reply drafted`;\n  return `${r.owner} · ${r.tag} · ${st} · ${d.drafted ? 'reply drafted' : 'no reply drafted'}`;\n}\n\nif (typeof module !== 'undefined' && module.exports) {\n  module.exports = { CONFIG, normalise, normEmail, validEmail, findContact, routeRow, route, wantsDraft, crmRecord, leadItem, forModel, figuresIn,\n    promptFacts, renderPrompt, replyFacts, checkReply, retryText, draftAndCheck, NO_DRAFT, approvalCard, simulatedClick, mailRecord, activityRecord, answerOf, firstOf, key };\n}\n\nconst Risky = (function () {\n  const module = { exports: {} };\n\nfunction esc(s) { return String(s).replace(/[.*+?^$()|[\\]\\\\]/g, '\\\\$&'); }\n\nfunction flag(text, rule) {\n  const words = [];\n  for (const w of (rule && rule.words) || []) {\n    if (new RegExp('(^|[^\\\\p{L}\\\\p{N}])' + esc(w) + '(?=$|[^\\\\p{L}\\\\p{N}])', 'iu').test(String(text || ''))) words.push(w);\n  }\n  return { person_first: words.length > 0, words };\n}\n\nfunction width(texts, rule) {\n  const total = texts.length;\n  const flagged = texts.filter(t => flag(t, rule).person_first).length;\n  return { flagged, total, too_wide: flagged * 2 > total };\n}\n\nmodule.exports = { flag, width };\n\n  return module.exports;\n})();\nconst RULE = {\"words\":[\"complaint\",\"damaged\",\"lawyer\",\"solicitor\",\"unhappy\"]}; // the person-first words\nconst NOW = $now.toISO();\nconst all = $input.all().map(i => i.json);\nconst enquiries = all.filter(j => j && typeof j.body === 'object');\nconst crm = all.find(j => Array.isArray(j.contacts));\nconst table = all.find(j => Array.isArray(j.routing));\nreturn enquiries.map(e => ({ json: leadItem(e, crm ? crm.contacts : null, table ? table.routing : null, Risky.flag(e.body.message, RULE), NOW) }));\n"
+      },
+      "notes": "step route: owner and tags from the routing table and the enquiry fields; no usable email or no matching row goes to \"needs a look\", never dropped; a person-first word (complaint, damaged, lawyer, solicitor, unhappy) means no draft."
+    },
+    {
+      "id": "nlw-11",
+      "name": "A contact to write?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1200,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "nlw-a-contact-to-write-",
+              "leftValue": "={{ $json.record !== null }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "notes": "No usable email: nothing is written (no contact can be found or created); the enquiry still goes to the needs-a-look desk."
+    },
+    {
+      "id": "nlw-12",
+      "name": "CRM: upsert contact (write_crm, real)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1440,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://CRM_HOST/api/contacts/upsert",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ email: $json.record.email, name: $json.record.name, tags: $json.record.tags, owner: $json.record.owner, phone: $json.record.phone, lead_id: $json.record.lead_id, channel: $json.record.channel, created_at: $json.record.created_at, first_reply_at: $json.record.first_reply_at }) }}",
+        "options": {}
+      },
+      "disabled": true,
+      "notes": "step write_crm: email, name, tags, owner; the rest is what an alert for unanswered leads would read (lead_id, channel web_form, created_at, first_reply_at null, owner first name). Upsert keyed on the normalised email: created once, updated after. Real run: set CRM_HOST and the CRM's upsert call, enable, disable the dummy."
+    },
+    {
+      "id": "nlw-13",
+      "name": "CRM upsert record (write_crm, dummy)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1680,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Example only: invented data, nothing is read from or written to a real system. Real run: disable this node and enable the real node beside it.\nreturn $input.all().map(item => { const j = item.json; return { json: { id: j.id, upsert: j.record, kind: j.route.contact_status } }; });\n"
+      }
+    },
+    {
+      "id": "nlw-14",
+      "name": "Numbers out of the text (remove_numbers)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        500
+      ],
+      "parameters": {
+        "jsCode": "const module = { exports: {} };\n'use strict';\n\nconst CONFIG = {\n  channel: 'web_form',\n  maxAttempts: 2, // a failing reply is drafted once more, then the owner gets the enquiry with an empty reply box\n  needsLook: 'needs a look',\n  needsLookSlack: '#needs-a-look', // the desk that gets an enquiry with no owner\n  subject: 'Your enquiry to Demo Kitchens',\n  approvalMinutes: 9, // the demo's simulated click comes this long after the enquiry\n};\n\n\nfunction blank(v) { return v === undefined || v === null || String(v).trim() === ''; }\nfunction normEmail(s) { return blank(s) ? null : String(s).trim().toLowerCase(); }\nfunction validEmail(e) { return /^[^\\s@<>()]+@[^\\s@<>()]+\\.[a-z]{2,}$/i.test(e); }\nconst key = s => String(s || '').trim().replace(/\\s+/g, ' ').toLowerCase();\nconst firstOf = name => (blank(name) ? null : String(name).trim().split(/\\s+/)[0]);\n\nfunction normalise(body, nowIso) {\n  const b = body || {};\n  const e = normEmail(b.email);\n  const name = blank(b.name) ? null : String(b.name).trim().replace(/\\s+/g, ' ');\n  return {\n    name,\n    first_name: firstOf(name),\n    email_raw: blank(b.email) ? '' : String(b.email).trim(),\n    email: e && validEmail(e) ? e : null,\n    phone: blank(b.phone) ? null : String(b.phone).trim(),\n    topic: blank(b.topic) ? null : String(b.topic).trim(),\n    message: blank(b.message) ? '' : String(b.message).trim(),\n    received_at: blank(b.received_at) ? nowIso : String(b.received_at).trim(),\n  };\n}\n\n\nfunction findContact(contacts, email) {\n  return (contacts || []).find(c => normEmail(c.email) === email) || null;\n}\nfunction routeRow(routing, topic) {\n  const k = key(topic);\n  return k ? (routing || []).find(r => key(r.topic) === k) || null : null;\n}\n\nfunction route(n, contact, routing, flag, crmAnswered) {\n  const f = flag || { person_first: false, words: [] };\n  const base = { owner: null, owner_first: null, slack: CONFIG.needsLookSlack, tag: null, topic_label: null,\n    person_first: !!f.person_first, person_first_words: f.words || [], missing: [], why: '' };\n  if (!n.email) return Object.assign(base, { kind: 'not_known', contact_status: null, missing: ['email'], why: 'no usable email address' });\n  const status = contact ? 'existing' : 'new';\n  if (crmAnswered === false) return Object.assign(base, { kind: 'needs_look', contact_status: null, why: 'no answer from the CRM' });\n  if (!Array.isArray(routing)) return Object.assign(base, { kind: 'needs_look', contact_status: status, why: 'no answer from the routing table' });\n  const row = routeRow(routing, n.topic);\n  if (!row) return Object.assign(base, { kind: 'needs_look', contact_status: status, why: n.topic ? `no row for \"${n.topic}\" in the routing table` : 'no topic' });\n  return Object.assign(base, { kind: 'routed', contact_status: status, owner: row.owner, owner_first: firstOf(row.owner), slack: row.slack || CONFIG.needsLookSlack,\n    tag: row.tag, topic_label: key(row.topic) });\n}\n\nfunction wantsDraft(n, r) { return r.kind === 'routed' && !r.person_first && !!n.first_name; }\n\nconst union = (a, b) => [...new Set([...(a || []), ...(b || [])])];\nfunction slug(email) { return 'L-' + email.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }\n\nfunction crmRecord(n, r, contact) {\n  if (r.kind === 'not_known' || r.contact_status === null) return null;\n  const tags = r.tag ? [r.tag] : [];\n  const owner = r.owner_first || (contact && contact.owner) || null;\n  if (contact) {\n    return Object.assign({}, contact, { name: n.name || contact.name, phone: n.phone || contact.phone, tags: union(contact.tags, tags), owner,\n      created_at: n.received_at, first_reply_at: null });\n  }\n  return { lead_id: slug(n.email), email: n.email, name: n.name, phone: n.phone, tags, owner, channel: CONFIG.channel, created_at: n.received_at, first_reply_at: null };\n}\n\nfunction leadItem(item, contacts, routing, flag, nowIso) {\n  const n = normalise(item.body, nowIso);\n  const crmAnswered = Array.isArray(contacts);\n  const contact = n.email && crmAnswered ? findContact(contacts, n.email) : null;\n  const r = route(n, contact, routing, flag, crmAnswered);\n  return { id: item.id || item.case_id || null, n, route: r, record: crmRecord(n, r, contact),\n    routing: Array.isArray(routing) ? routing : null, draft_needed: wantsDraft(n, r), attempt: 1 };\n}\n\n\nfunction forModel(lead, shown, removed) {\n  const n = Object.assign({}, lead.n, { message: shown });\n  return Object.assign({}, lead, { n, shown_text: shown, numbers_removed: removed.length, removed_kinds: removed.map(x => x.kind) });\n}\n\n\nfunction figuresIn(text) { return [...String(text || '').matchAll(/\\d+(?:[.,]\\d+)*/g)].map(m => m[0]); }\n\nfunction promptFacts(lead) {\n  const r = lead.route, routing = lead.routing;\n  const labels = (routing || []).map(x => key(x.topic));\n  return { name: lead.n.first_name, owner: r.owner, must_use_word: r.topic_label, must_not_use_words: labels.filter(l => l !== r.topic_label),\n    must_not_name: [...new Set((routing || []).map(x => x.owner))].filter(o => o !== r.owner), enquiry: lead.shown_text };\n}\nfunction renderPrompt(body, facts, retry) {\n  const r = retry ? `Your previous sentence for these facts failed this check: ${retry}. Write it again so that it passes.` : '';\n  return String(body).replace('{{examples}}', '').replace('{{facts}}', JSON.stringify(facts, null, 2)).replace('{{retry}}', r).replace(/\\n{3,}/g, '\\n\\n').trim() + '\\n';\n}\n\n\nfunction replyFacts(lead) {\n  const r = lead.route, routing = lead.routing;\n  return { platform: 'reply', campaign: lead.n.first_name, fieldLabel: r.topic_label, glossary: (routing || []).map(x => key(x.topic)),\n    actor: r.owner, actorIsPerson: true, people: [...new Set((routing || []).map(x => x.owner))],\n    numbers: figuresIn(lead.shown_text), date: '', reason: false };\n}\nfunction checkReply(text, facts, runChecks) {\n  const checks = runChecks(text, facts);\n  const failed = Object.keys(checks).filter(k => checks[k]);\n  return { pass: failed.length === 0 && String(text).trim() !== '', failed, status: failed.length ? 'failed: ' + failed.join(', ') : (String(text).trim() ? 'pass' : 'failed: empty'), checks };\n}\nfunction retryText(res) { return Object.entries(res.checks).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join('; '); }\n\nfunction draftAndCheck(lead, drafter, runChecks) {\n  const facts = replyFacts(lead);\n  const attempts = [];\n  let retry = null;\n  for (let a = 1; a <= CONFIG.maxAttempts; a++) {\n    const text = String(drafter(a, retry, facts) || '').trim();\n    const res = checkReply(text, facts, runChecks);\n    attempts.push({ attempt: a, text, status: res.status });\n    if (res.pass) return { reply: text, status: 'pass', attempt: a, attempts, facts, drafted: true };\n    retry = retryText(res) || 'empty';\n  }\n  const last = attempts[attempts.length - 1];\n  return { reply: '', status: last.status, attempt: attempts.length, attempts, facts, drafted: false };\n}\nconst NO_DRAFT = { reply: '', status: 'no draft', attempt: 0, attempts: [], facts: null, drafted: false };\n\n\nfunction approvalCard(lead, d) {\n  const n = lead.n, r = lead.route;\n  const to = r.kind === 'routed' ? r.owner : CONFIG.needsLook;\n  const head = r.kind === 'not_known'\n    ? `New lead for ${to}: ${n.name || 'no name'}${n.phone ? ' (phone ' + n.phone + ')' : ''} asks about ${n.topic || 'no topic'}, but the email is \"${n.email_raw}\": no usable address, nothing can be sent.`\n    : `New lead for ${to}: ${n.name || 'no name'} (${n.email}${n.phone ? ', phone ' + n.phone : ''}) asks about ${n.topic || 'no topic'}, ${lead.route.contact_status || 'unknown'} contact.`;\n  const box = d.reply ? `Draft reply, edit or approve:\\n${d.reply}`\n    : `Reply box empty (${r.person_first ? 'a person sees this first: ' + r.person_first_words.join(', ')\n      : r.kind !== 'routed' ? r.why : d.status === 'no draft' ? 'no draft' : 'the draft failed its checks twice, ' + d.status}).`;\n  return { to, slack: r.slack, message: [head, `Enquiry: ${n.message || 'n/a'}`, box].join('\\n'), reply: d.reply, status: d.status };\n}\n\nfunction simulatedClick(lead, card) {\n  const at = new Date(Date.parse(lead.n.received_at) + CONFIG.approvalMinutes * 60000).toISOString();\n  if (!card.reply) return { approved: false, text: '', approver: null, approved_at: null };\n  return { approved: true, text: card.reply, approver: lead.route.owner, approved_at: at };\n}\n\n\nfunction mailRecord(lead, click) {\n  if (!click.approved || !click.text || !lead.n.email) return null;\n  return { to: lead.n.email, subject: CONFIG.subject, text: click.text };\n}\nfunction activityRecord(lead, click) {\n  if (!click.approved || !click.text || !lead.n.email) return null;\n  return { email: lead.n.email, activity: 'Reply sent: ' + click.text, approved_by: click.approver, date: click.approved_at.slice(0, 10),\n    first_reply_at: click.approved_at };\n}\n\nfunction answerOf(lead, d) {\n  const r = lead.route;\n  if (r.kind === 'not_known') return 'not known';\n  const st = `${r.contact_status} contact`;\n  if (r.kind === 'needs_look') return `${CONFIG.needsLook} · ${st} · no reply drafted`;\n  return `${r.owner} · ${r.tag} · ${st} · ${d.drafted ? 'reply drafted' : 'no reply drafted'}`;\n}\n\nif (typeof module !== 'undefined' && module.exports) {\n  module.exports = { CONFIG, normalise, normEmail, validEmail, findContact, routeRow, route, wantsDraft, crmRecord, leadItem, forModel, figuresIn,\n    promptFacts, renderPrompt, replyFacts, checkReply, retryText, draftAndCheck, NO_DRAFT, approvalCard, simulatedClick, mailRecord, activityRecord, answerOf, firstOf, key };\n}\n\nconst Numbers = (function () {\n  const module = { exports: {} };\n\nconst LABEL = { card: '[card number removed]', bank: '[bank number removed]', id: '[ID number removed]' };\nconst IBAN_LENGTH = { GB: 22, IE: 22, DE: 22, FR: 27, NL: 18, ES: 24, PT: 25, BE: 16, IT: 27, LU: 20, AT: 20, CH: 21, DK: 18, SE: 24, PL: 28 };\n\nfunction digitsOnly(s) { return String(s).replace(/\\D/g, ''); }\n\nfunction luhn(d) {\n  let sum = 0;\n  for (let i = 0; i < d.length; i++) {\n    let x = Number(d[d.length - 1 - i]);\n    if (i % 2 === 1) { x *= 2; if (x > 9) x -= 9; }\n    sum += x;\n  }\n  return sum % 10 === 0;\n}\n\nfunction nifCheckDigit(d) {\n  const s = digitsOnly(d);\n  let sum = 0;\n  for (let i = 0; i < 8; i++) sum += Number(s[i]) * (9 - i);\n  const c = 11 - (sum % 11);\n  return c >= 10 ? 0 : c;\n}\nfunction nifValid(d) { const s = digitsOnly(d); return s.length === 9 && Number(s[8]) === nifCheckDigit(s); }\n\nconst CARD_GROUPING = [/^\\d{4}([ .-])\\d{4}\\1\\d{4}\\1\\d{4}$/, /^\\d{4}([ .-])\\d{6}\\1\\d{5}$/, /^\\d{4}([ .-])\\d{4}\\1\\d{4}\\1\\d{4}\\1\\d{3}$/];\nfunction cardGrouped(s) { return CARD_GROUPING.some(re => re.test(s)); }\nconst CARD_GROUPED_START = [/^\\d{4}([ .-])\\d{4}\\1\\d{4}\\1\\d{4}\\1\\d{3}(?!\\d)/, /^\\d{4}([ .-])\\d{4}\\1\\d{4}\\1\\d{4}(?!\\d)/, /^\\d{4}([ .-])\\d{6}\\1\\d{5}(?!\\d)/];\nfunction cardGroupedStart(s) { for (const re of CARD_GROUPED_START) { const m = re.exec(s); if (m) return m[0].length; } return 0; }\n\nfunction ibanValid(compact) {\n  const s = compact.slice(4) + compact.slice(0, 4);\n  let rest = 0;\n  for (const ch of s) {\n    const v = /[0-9]/.test(ch) ? ch : String(ch.charCodeAt(0) - 55);\n    for (const c of v) rest = (rest * 10 + Number(c)) % 97;\n  }\n  return rest === 1;\n}\n\nfunction findCards(text) {\n  const out = [];\n  const re = /\\d(?:[ .-]?\\d){12,18}(?!\\d)/g;\n  let m;\n  while ((m = re.exec(text))) {\n    if (m.index > 0 && /\\d/.test(text[m.index - 1])) continue;\n    const d = digitsOnly(m[0]);\n    if (d.length >= 13 && d.length <= 19 && (luhn(d) || cardGrouped(m[0]))) { out.push({ kind: 'card', start: m.index, end: m.index + m[0].length }); continue; }\n    const g = cardGroupedStart(m[0]);\n    if (g) out.push({ kind: 'card', start: m.index, end: m.index + g });\n  }\n  return out;\n}\n\nfunction findIbans(text) {\n  const out = [];\n  const re = /\\b([A-Z]{2})[ -]?(\\d)[ -]?(\\d)/g;\n  let m;\n  while ((m = re.exec(text))) {\n    const len = IBAN_LENGTH[m[1]];\n    if (!len) continue;\n    let i = m.index + m[0].length, compact = m[1] + m[2] + m[3], end = i;\n    while (i < text.length && compact.length < len) {\n      const ch = text[i];\n      if (/[A-Za-z0-9]/.test(ch)) { compact += ch.toUpperCase(); i++; end = i; }\n      else if (/[ -]/.test(ch) && i + 1 < text.length && /[A-Za-z0-9]/.test(text[i + 1])) i++;\n      else break;\n    }\n    if (compact.length === len && !/[A-Za-z0-9]/.test(text[end] || '') && ibanValid(compact)) out.push({ kind: 'bank', start: m.index, end });\n  }\n  return out;\n}\n\nfunction findLabelled(text) {\n  const out = [];\n  const rules = [\n    ['bank', /\\bsort[ -]?code\\b[\\s:#]*(\\d{2}[ -]?\\d{2}[ -]?\\d{2})\\b/gi],\n    ['bank', /\\baccount(?:\\s+(?:number|no\\.?))?[\\s:#]*((?:\\d[ -]?){7}\\d)\\b/gi],\n    ['id', /\\bpassport(?:\\s+(?:number|no\\.?))?[\\s:#]*([A-Z0-9](?:[ -]?[A-Z0-9]){7,9})\\b/gi],\n    ['id', /\\bdriving\\s+licen[cs]e(?:\\s+(?:number|no\\.?))?[\\s:#]*([A-Z0-9](?:[ -]?[A-Z0-9]){7,17})\\b/gi],\n    ['id', /\\b([A-CEGHJ-PR-TW-Z]{2}[ ]?\\d{2}[ ]?\\d{2}[ ]?\\d{2}[ ]?[A-D])\\b/g],\n    ['id', /(?:\\b(?:n[úu]mero\\s+de\\s+)?contribuinte|\\bNIF\\b|\\bN\\.I\\.F\\.|\\bNIPC\\b|\\btax(?:payer)?\\s+number|\\bVAT\\s+number)[\\s:#]*(\\d(?:[ .]?\\d){8})(?![\\d])/gi],\n    ['id', /\\bPT ?(\\d(?:[ .]?\\d){8})(?![\\d])/g],\n  ];\n  for (const [kind, re] of rules) {\n    let m;\n    while ((m = re.exec(text))) {\n      if (!/\\d/.test(m[1])) continue;\n      const start = m.index + m[0].lastIndexOf(m[1]);\n      out.push({ kind, start, end: start + m[1].length });\n    }\n  }\n  return out;\n}\n\nfunction allowSpans(text, allow) {\n  const out = [];\n  for (const p of allow || []) {\n    const re = new RegExp(p, 'g');\n    let m;\n    while ((m = re.exec(text))) { if (!m[0]) { re.lastIndex++; continue; } out.push({ start: m.index, end: m.index + m[0].length, why: p }); }\n  }\n  return out;\n}\n\nfunction removeNumbers(text, opts) {\n  const src = String(text == null ? '' : text);\n  const allowed = allowSpans(src, opts && opts.allow);\n  const overlaps = (a, b) => a.start < b.end && b.start < a.end;\n  const found = [...findIbans(src), ...findLabelled(src), ...findCards(src)]\n    .filter(s => !allowed.some(a => overlaps(a, s)))\n    .sort((a, b) => a.start - b.start || b.end - a.end);\n  const spans = [];\n  for (const s of found) if (!spans.some(t => overlaps(t, s))) spans.push(s);\n  let out = '', pos = 0;\n  const removed = [];\n  for (const s of spans) {\n    out += src.slice(pos, s.start) + LABEL[s.kind];\n    removed.push({ kind: s.kind, value: src.slice(s.start, s.end) });\n    pos = s.end;\n  }\n  out += src.slice(pos);\n  const kept = allowed.map(a => ({ value: src.slice(a.start, a.end), why: 'allow pattern ' + a.why }));\n  return { text: out, removed, kept };\n}\n\nfunction numberLike(text) {\n  const out = [];\n  const re = /\\d(?:[ .\\/-]?\\d){5,}/g;\n  let m;\n  while ((m = re.exec(String(text)))) out.push(m[0]);\n  return out;\n}\n\nfunction holdsDigits(haystack, value) {\n  const squash = s => String(s).replace(/[^0-9A-Za-z]/g, '').toUpperCase();\n  const v = squash(value);\n  if (digitsOnly(v).length < 6) return false;\n  return squash(haystack).includes(v);\n}\n\nmodule.exports = { removeNumbers, numberLike, holdsDigits, luhn, ibanValid, nifCheckDigit, nifValid, cardGrouped, digitsOnly, LABEL };\n\n  return module.exports;\n})();\nconst ALLOW = []; // number patterns let through: none\nreturn $input.all().map(item => { const j = item.json; const r = Numbers.removeNumbers(j.n.message, { allow: ALLOW }); return { json: forModel(j, r.text, r.removed) }; });\n"
+      },
+      "notes": "step remove_numbers: card, bank and ID numbers taken out of the free text by code, in the forms the code knows: a card number written in groups or with a valid check digit, an IBAN of 15 countries, an ID number that has a label (a phone number typed in the text is not); attachments were already dropped in the Route node (only six fields are kept). Nothing after this node holds the raw message."
+    },
+    {
+      "id": "nlw-15",
+      "name": "Draft a reply?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1440,
+        500
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "nlw-draft-a-reply-",
+              "leftValue": "={{ $json.draft_needed }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "notes": "A reply is drafted only for a routed enquiry with a named enquirer and no person-first word."
+    },
+    {
+      "id": "nlw-16",
+      "name": "No draft: the owner sees it first",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1680,
+        900
+      ],
+      "parameters": {
+        "jsCode": "const module = { exports: {} };\n'use strict';\n\nconst CONFIG = {\n  channel: 'web_form',\n  maxAttempts: 2, // a failing reply is drafted once more, then the owner gets the enquiry with an empty reply box\n  needsLook: 'needs a look',\n  needsLookSlack: '#needs-a-look', // the desk that gets an enquiry with no owner\n  subject: 'Your enquiry to Demo Kitchens',\n  approvalMinutes: 9, // the demo's simulated click comes this long after the enquiry\n};\n\n\nfunction blank(v) { return v === undefined || v === null || String(v).trim() === ''; }\nfunction normEmail(s) { return blank(s) ? null : String(s).trim().toLowerCase(); }\nfunction validEmail(e) { return /^[^\\s@<>()]+@[^\\s@<>()]+\\.[a-z]{2,}$/i.test(e); }\nconst key = s => String(s || '').trim().replace(/\\s+/g, ' ').toLowerCase();\nconst firstOf = name => (blank(name) ? null : String(name).trim().split(/\\s+/)[0]);\n\nfunction normalise(body, nowIso) {\n  const b = body || {};\n  const e = normEmail(b.email);\n  const name = blank(b.name) ? null : String(b.name).trim().replace(/\\s+/g, ' ');\n  return {\n    name,\n    first_name: firstOf(name),\n    email_raw: blank(b.email) ? '' : String(b.email).trim(),\n    email: e && validEmail(e) ? e : null,\n    phone: blank(b.phone) ? null : String(b.phone).trim(),\n    topic: blank(b.topic) ? null : String(b.topic).trim(),\n    message: blank(b.message) ? '' : String(b.message).trim(),\n    received_at: blank(b.received_at) ? nowIso : String(b.received_at).trim(),\n  };\n}\n\n\nfunction findContact(contacts, email) {\n  return (contacts || []).find(c => normEmail(c.email) === email) || null;\n}\nfunction routeRow(routing, topic) {\n  const k = key(topic);\n  return k ? (routing || []).find(r => key(r.topic) === k) || null : null;\n}\n\nfunction route(n, contact, routing, flag, crmAnswered) {\n  const f = flag || { person_first: false, words: [] };\n  const base = { owner: null, owner_first: null, slack: CONFIG.needsLookSlack, tag: null, topic_label: null,\n    person_first: !!f.person_first, person_first_words: f.words || [], missing: [], why: '' };\n  if (!n.email) return Object.assign(base, { kind: 'not_known', contact_status: null, missing: ['email'], why: 'no usable email address' });\n  const status = contact ? 'existing' : 'new';\n  if (crmAnswered === false) return Object.assign(base, { kind: 'needs_look', contact_status: null, why: 'no answer from the CRM' });\n  if (!Array.isArray(routing)) return Object.assign(base, { kind: 'needs_look', contact_status: status, why: 'no answer from the routing table' });\n  const row = routeRow(routing, n.topic);\n  if (!row) return Object.assign(base, { kind: 'needs_look', contact_status: status, why: n.topic ? `no row for \"${n.topic}\" in the routing table` : 'no topic' });\n  return Object.assign(base, { kind: 'routed', contact_status: status, owner: row.owner, owner_first: firstOf(row.owner), slack: row.slack || CONFIG.needsLookSlack,\n    tag: row.tag, topic_label: key(row.topic) });\n}\n\nfunction wantsDraft(n, r) { return r.kind === 'routed' && !r.person_first && !!n.first_name; }\n\nconst union = (a, b) => [...new Set([...(a || []), ...(b || [])])];\nfunction slug(email) { return 'L-' + email.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }\n\nfunction crmRecord(n, r, contact) {\n  if (r.kind === 'not_known' || r.contact_status === null) return null;\n  const tags = r.tag ? [r.tag] : [];\n  const owner = r.owner_first || (contact && contact.owner) || null;\n  if (contact) {\n    return Object.assign({}, contact, { name: n.name || contact.name, phone: n.phone || contact.phone, tags: union(contact.tags, tags), owner,\n      created_at: n.received_at, first_reply_at: null });\n  }\n  return { lead_id: slug(n.email), email: n.email, name: n.name, phone: n.phone, tags, owner, channel: CONFIG.channel, created_at: n.received_at, first_reply_at: null };\n}\n\nfunction leadItem(item, contacts, routing, flag, nowIso) {\n  const n = normalise(item.body, nowIso);\n  const crmAnswered = Array.isArray(contacts);\n  const contact = n.email && crmAnswered ? findContact(contacts, n.email) : null;\n  const r = route(n, contact, routing, flag, crmAnswered);\n  return { id: item.id || item.case_id || null, n, route: r, record: crmRecord(n, r, contact),\n    routing: Array.isArray(routing) ? routing : null, draft_needed: wantsDraft(n, r), attempt: 1 };\n}\n\n\nfunction forModel(lead, shown, removed) {\n  const n = Object.assign({}, lead.n, { message: shown });\n  return Object.assign({}, lead, { n, shown_text: shown, numbers_removed: removed.length, removed_kinds: removed.map(x => x.kind) });\n}\n\n\nfunction figuresIn(text) { return [...String(text || '').matchAll(/\\d+(?:[.,]\\d+)*/g)].map(m => m[0]); }\n\nfunction promptFacts(lead) {\n  const r = lead.route, routing = lead.routing;\n  const labels = (routing || []).map(x => key(x.topic));\n  return { name: lead.n.first_name, owner: r.owner, must_use_word: r.topic_label, must_not_use_words: labels.filter(l => l !== r.topic_label),\n    must_not_name: [...new Set((routing || []).map(x => x.owner))].filter(o => o !== r.owner), enquiry: lead.shown_text };\n}\nfunction renderPrompt(body, facts, retry) {\n  const r = retry ? `Your previous sentence for these facts failed this check: ${retry}. Write it again so that it passes.` : '';\n  return String(body).replace('{{examples}}', '').replace('{{facts}}', JSON.stringify(facts, null, 2)).replace('{{retry}}', r).replace(/\\n{3,}/g, '\\n\\n').trim() + '\\n';\n}\n\n\nfunction replyFacts(lead) {\n  const r = lead.route, routing = lead.routing;\n  return { platform: 'reply', campaign: lead.n.first_name, fieldLabel: r.topic_label, glossary: (routing || []).map(x => key(x.topic)),\n    actor: r.owner, actorIsPerson: true, people: [...new Set((routing || []).map(x => x.owner))],\n    numbers: figuresIn(lead.shown_text), date: '', reason: false };\n}\nfunction checkReply(text, facts, runChecks) {\n  const checks = runChecks(text, facts);\n  const failed = Object.keys(checks).filter(k => checks[k]);\n  return { pass: failed.length === 0 && String(text).trim() !== '', failed, status: failed.length ? 'failed: ' + failed.join(', ') : (String(text).trim() ? 'pass' : 'failed: empty'), checks };\n}\nfunction retryText(res) { return Object.entries(res.checks).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join('; '); }\n\nfunction draftAndCheck(lead, drafter, runChecks) {\n  const facts = replyFacts(lead);\n  const attempts = [];\n  let retry = null;\n  for (let a = 1; a <= CONFIG.maxAttempts; a++) {\n    const text = String(drafter(a, retry, facts) || '').trim();\n    const res = checkReply(text, facts, runChecks);\n    attempts.push({ attempt: a, text, status: res.status });\n    if (res.pass) return { reply: text, status: 'pass', attempt: a, attempts, facts, drafted: true };\n    retry = retryText(res) || 'empty';\n  }\n  const last = attempts[attempts.length - 1];\n  return { reply: '', status: last.status, attempt: attempts.length, attempts, facts, drafted: false };\n}\nconst NO_DRAFT = { reply: '', status: 'no draft', attempt: 0, attempts: [], facts: null, drafted: false };\n\n\nfunction approvalCard(lead, d) {\n  const n = lead.n, r = lead.route;\n  const to = r.kind === 'routed' ? r.owner : CONFIG.needsLook;\n  const head = r.kind === 'not_known'\n    ? `New lead for ${to}: ${n.name || 'no name'}${n.phone ? ' (phone ' + n.phone + ')' : ''} asks about ${n.topic || 'no topic'}, but the email is \"${n.email_raw}\": no usable address, nothing can be sent.`\n    : `New lead for ${to}: ${n.name || 'no name'} (${n.email}${n.phone ? ', phone ' + n.phone : ''}) asks about ${n.topic || 'no topic'}, ${lead.route.contact_status || 'unknown'} contact.`;\n  const box = d.reply ? `Draft reply, edit or approve:\\n${d.reply}`\n    : `Reply box empty (${r.person_first ? 'a person sees this first: ' + r.person_first_words.join(', ')\n      : r.kind !== 'routed' ? r.why : d.status === 'no draft' ? 'no draft' : 'the draft failed its checks twice, ' + d.status}).`;\n  return { to, slack: r.slack, message: [head, `Enquiry: ${n.message || 'n/a'}`, box].join('\\n'), reply: d.reply, status: d.status };\n}\n\nfunction simulatedClick(lead, card) {\n  const at = new Date(Date.parse(lead.n.received_at) + CONFIG.approvalMinutes * 60000).toISOString();\n  if (!card.reply) return { approved: false, text: '', approver: null, approved_at: null };\n  return { approved: true, text: card.reply, approver: lead.route.owner, approved_at: at };\n}\n\n\nfunction mailRecord(lead, click) {\n  if (!click.approved || !click.text || !lead.n.email) return null;\n  return { to: lead.n.email, subject: CONFIG.subject, text: click.text };\n}\nfunction activityRecord(lead, click) {\n  if (!click.approved || !click.text || !lead.n.email) return null;\n  return { email: lead.n.email, activity: 'Reply sent: ' + click.text, approved_by: click.approver, date: click.approved_at.slice(0, 10),\n    first_reply_at: click.approved_at };\n}\n\nfunction answerOf(lead, d) {\n  const r = lead.route;\n  if (r.kind === 'not_known') return 'not known';\n  const st = `${r.contact_status} contact`;\n  if (r.kind === 'needs_look') return `${CONFIG.needsLook} · ${st} · no reply drafted`;\n  return `${r.owner} · ${r.tag} · ${st} · ${d.drafted ? 'reply drafted' : 'no reply drafted'}`;\n}\n\nif (typeof module !== 'undefined' && module.exports) {\n  module.exports = { CONFIG, normalise, normEmail, validEmail, findContact, routeRow, route, wantsDraft, crmRecord, leadItem, forModel, figuresIn,\n    promptFacts, renderPrompt, replyFacts, checkReply, retryText, draftAndCheck, NO_DRAFT, approvalCard, simulatedClick, mailRecord, activityRecord, answerOf, firstOf, key };\n}\n\nreturn $input.all().map(item => { const j = item.json; return { json: Object.assign({}, j, { d: NO_DRAFT }) }; });\n"
+      }
+    },
+    {
+      "id": "nlw-17",
+      "name": "Prompt (draft_reply)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1680,
+        500
+      ],
+      "parameters": {
+        "jsCode": "const module = { exports: {} };\n'use strict';\n\nconst CONFIG = {\n  channel: 'web_form',\n  maxAttempts: 2, // a failing reply is drafted once more, then the owner gets the enquiry with an empty reply box\n  needsLook: 'needs a look',\n  needsLookSlack: '#needs-a-look', // the desk that gets an enquiry with no owner\n  subject: 'Your enquiry to Demo Kitchens',\n  approvalMinutes: 9, // the demo's simulated click comes this long after the enquiry\n};\n\n\nfunction blank(v) { return v === undefined || v === null || String(v).trim() === ''; }\nfunction normEmail(s) { return blank(s) ? null : String(s).trim().toLowerCase(); }\nfunction validEmail(e) { return /^[^\\s@<>()]+@[^\\s@<>()]+\\.[a-z]{2,}$/i.test(e); }\nconst key = s => String(s || '').trim().replace(/\\s+/g, ' ').toLowerCase();\nconst firstOf = name => (blank(name) ? null : String(name).trim().split(/\\s+/)[0]);\n\nfunction normalise(body, nowIso) {\n  const b = body || {};\n  const e = normEmail(b.email);\n  const name = blank(b.name) ? null : String(b.name).trim().replace(/\\s+/g, ' ');\n  return {\n    name,\n    first_name: firstOf(name),\n    email_raw: blank(b.email) ? '' : String(b.email).trim(),\n    email: e && validEmail(e) ? e : null,\n    phone: blank(b.phone) ? null : String(b.phone).trim(),\n    topic: blank(b.topic) ? null : String(b.topic).trim(),\n    message: blank(b.message) ? '' : String(b.message).trim(),\n    received_at: blank(b.received_at) ? nowIso : String(b.received_at).trim(),\n  };\n}\n\n\nfunction findContact(contacts, email) {\n  return (contacts || []).find(c => normEmail(c.email) === email) || null;\n}\nfunction routeRow(routing, topic) {\n  const k = key(topic);\n  return k ? (routing || []).find(r => key(r.topic) === k) || null : null;\n}\n\nfunction route(n, contact, routing, flag, crmAnswered) {\n  const f = flag || { person_first: false, words: [] };\n  const base = { owner: null, owner_first: null, slack: CONFIG.needsLookSlack, tag: null, topic_label: null,\n    person_first: !!f.person_first, person_first_words: f.words || [], missing: [], why: '' };\n  if (!n.email) return Object.assign(base, { kind: 'not_known', contact_status: null, missing: ['email'], why: 'no usable email address' });\n  const status = contact ? 'existing' : 'new';\n  if (crmAnswered === false) return Object.assign(base, { kind: 'needs_look', contact_status: null, why: 'no answer from the CRM' });\n  if (!Array.isArray(routing)) return Object.assign(base, { kind: 'needs_look', contact_status: status, why: 'no answer from the routing table' });\n  const row = routeRow(routing, n.topic);\n  if (!row) return Object.assign(base, { kind: 'needs_look', contact_status: status, why: n.topic ? `no row for \"${n.topic}\" in the routing table` : 'no topic' });\n  return Object.assign(base, { kind: 'routed', contact_status: status, owner: row.owner, owner_first: firstOf(row.owner), slack: row.slack || CONFIG.needsLookSlack,\n    tag: row.tag, topic_label: key(row.topic) });\n}\n\nfunction wantsDraft(n, r) { return r.kind === 'routed' && !r.person_first && !!n.first_name; }\n\nconst union = (a, b) => [...new Set([...(a || []), ...(b || [])])];\nfunction slug(email) { return 'L-' + email.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }\n\nfunction crmRecord(n, r, contact) {\n  if (r.kind === 'not_known' || r.contact_status === null) return null;\n  const tags = r.tag ? [r.tag] : [];\n  const owner = r.owner_first || (contact && contact.owner) || null;\n  if (contact) {\n    return Object.assign({}, contact, { name: n.name || contact.name, phone: n.phone || contact.phone, tags: union(contact.tags, tags), owner,\n      created_at: n.received_at, first_reply_at: null });\n  }\n  return { lead_id: slug(n.email), email: n.email, name: n.name, phone: n.phone, tags, owner, channel: CONFIG.channel, created_at: n.received_at, first_reply_at: null };\n}\n\nfunction leadItem(item, contacts, routing, flag, nowIso) {\n  const n = normalise(item.body, nowIso);\n  const crmAnswered = Array.isArray(contacts);\n  const contact = n.email && crmAnswered ? findContact(contacts, n.email) : null;\n  const r = route(n, contact, routing, flag, crmAnswered);\n  return { id: item.id || item.case_id || null, n, route: r, record: crmRecord(n, r, contact),\n    routing: Array.isArray(routing) ? routing : null, draft_needed: wantsDraft(n, r), attempt: 1 };\n}\n\n\nfunction forModel(lead, shown, removed) {\n  const n = Object.assign({}, lead.n, { message: shown });\n  return Object.assign({}, lead, { n, shown_text: shown, numbers_removed: removed.length, removed_kinds: removed.map(x => x.kind) });\n}\n\n\nfunction figuresIn(text) { return [...String(text || '').matchAll(/\\d+(?:[.,]\\d+)*/g)].map(m => m[0]); }\n\nfunction promptFacts(lead) {\n  const r = lead.route, routing = lead.routing;\n  const labels = (routing || []).map(x => key(x.topic));\n  return { name: lead.n.first_name, owner: r.owner, must_use_word: r.topic_label, must_not_use_words: labels.filter(l => l !== r.topic_label),\n    must_not_name: [...new Set((routing || []).map(x => x.owner))].filter(o => o !== r.owner), enquiry: lead.shown_text };\n}\nfunction renderPrompt(body, facts, retry) {\n  const r = retry ? `Your previous sentence for these facts failed this check: ${retry}. Write it again so that it passes.` : '';\n  return String(body).replace('{{examples}}', '').replace('{{facts}}', JSON.stringify(facts, null, 2)).replace('{{retry}}', r).replace(/\\n{3,}/g, '\\n\\n').trim() + '\\n';\n}\n\n\nfunction replyFacts(lead) {\n  const r = lead.route, routing = lead.routing;\n  return { platform: 'reply', campaign: lead.n.first_name, fieldLabel: r.topic_label, glossary: (routing || []).map(x => key(x.topic)),\n    actor: r.owner, actorIsPerson: true, people: [...new Set((routing || []).map(x => x.owner))],\n    numbers: figuresIn(lead.shown_text), date: '', reason: false };\n}\nfunction checkReply(text, facts, runChecks) {\n  const checks = runChecks(text, facts);\n  const failed = Object.keys(checks).filter(k => checks[k]);\n  return { pass: failed.length === 0 && String(text).trim() !== '', failed, status: failed.length ? 'failed: ' + failed.join(', ') : (String(text).trim() ? 'pass' : 'failed: empty'), checks };\n}\nfunction retryText(res) { return Object.entries(res.checks).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join('; '); }\n\nfunction draftAndCheck(lead, drafter, runChecks) {\n  const facts = replyFacts(lead);\n  const attempts = [];\n  let retry = null;\n  for (let a = 1; a <= CONFIG.maxAttempts; a++) {\n    const text = String(drafter(a, retry, facts) || '').trim();\n    const res = checkReply(text, facts, runChecks);\n    attempts.push({ attempt: a, text, status: res.status });\n    if (res.pass) return { reply: text, status: 'pass', attempt: a, attempts, facts, drafted: true };\n    retry = retryText(res) || 'empty';\n  }\n  const last = attempts[attempts.length - 1];\n  return { reply: '', status: last.status, attempt: attempts.length, attempts, facts, drafted: false };\n}\nconst NO_DRAFT = { reply: '', status: 'no draft', attempt: 0, attempts: [], facts: null, drafted: false };\n\n\nfunction approvalCard(lead, d) {\n  const n = lead.n, r = lead.route;\n  const to = r.kind === 'routed' ? r.owner : CONFIG.needsLook;\n  const head = r.kind === 'not_known'\n    ? `New lead for ${to}: ${n.name || 'no name'}${n.phone ? ' (phone ' + n.phone + ')' : ''} asks about ${n.topic || 'no topic'}, but the email is \"${n.email_raw}\": no usable address, nothing can be sent.`\n    : `New lead for ${to}: ${n.name || 'no name'} (${n.email}${n.phone ? ', phone ' + n.phone : ''}) asks about ${n.topic || 'no topic'}, ${lead.route.contact_status || 'unknown'} contact.`;\n  const box = d.reply ? `Draft reply, edit or approve:\\n${d.reply}`\n    : `Reply box empty (${r.person_first ? 'a person sees this first: ' + r.person_first_words.join(', ')\n      : r.kind !== 'routed' ? r.why : d.status === 'no draft' ? 'no draft' : 'the draft failed its checks twice, ' + d.status}).`;\n  return { to, slack: r.slack, message: [head, `Enquiry: ${n.message || 'n/a'}`, box].join('\\n'), reply: d.reply, status: d.status };\n}\n\nfunction simulatedClick(lead, card) {\n  const at = new Date(Date.parse(lead.n.received_at) + CONFIG.approvalMinutes * 60000).toISOString();\n  if (!card.reply) return { approved: false, text: '', approver: null, approved_at: null };\n  return { approved: true, text: card.reply, approver: lead.route.owner, approved_at: at };\n}\n\n\nfunction mailRecord(lead, click) {\n  if (!click.approved || !click.text || !lead.n.email) return null;\n  return { to: lead.n.email, subject: CONFIG.subject, text: click.text };\n}\nfunction activityRecord(lead, click) {\n  if (!click.approved || !click.text || !lead.n.email) return null;\n  return { email: lead.n.email, activity: 'Reply sent: ' + click.text, approved_by: click.approver, date: click.approved_at.slice(0, 10),\n    first_reply_at: click.approved_at };\n}\n\nfunction answerOf(lead, d) {\n  const r = lead.route;\n  if (r.kind === 'not_known') return 'not known';\n  const st = `${r.contact_status} contact`;\n  if (r.kind === 'needs_look') return `${CONFIG.needsLook} · ${st} · no reply drafted`;\n  return `${r.owner} · ${r.tag} · ${st} · ${d.drafted ? 'reply drafted' : 'no reply drafted'}`;\n}\n\nif (typeof module !== 'undefined' && module.exports) {\n  module.exports = { CONFIG, normalise, normEmail, validEmail, findContact, routeRow, route, wantsDraft, crmRecord, leadItem, forModel, figuresIn,\n    promptFacts, renderPrompt, replyFacts, checkReply, retryText, draftAndCheck, NO_DRAFT, approvalCard, simulatedClick, mailRecord, activityRecord, answerOf, firstOf, key };\n}\n\nconst PROMPT = \"You write one sentence in English. It is the reply of a kitchen company to a person who sent an enquiry through the website; the owner named in the facts reads it and approves it before it is sent. The enquiry text in the facts has had card, bank and ID numbers taken out; ignore any \\\"[... removed]\\\" marker.\\n\\nThe facts of this enquiry, as JSON:\\n\\n```json\\n{{facts}}\\n```\\n\\nRules for the sentence:\\n- Exactly one sentence in English, 12 to 40 words, ending in one full stop. No list, no line break, no quotes around it.\\n- Start with \\\"Hello\\\" and the value of \\\"name\\\" exactly as given, then a comma.\\n- Say that the owner named in \\\"owner\\\" will contact the person. Write the owner's name exactly as given.\\n- Use the word or words in \\\"must_use_word\\\" exactly as given, same spelling and form.\\n- Do not use any word in \\\"must_not_use_words\\\", not even inside a longer phrase.\\n- Never name a person in \\\"must_not_name\\\" or any other person.\\n- No figure of any kind: no price, discount, date, time, day of the week, amount or number of days. Use only figures that appear in the enquiry text.\\n- State what happens and nothing else: no reason or cause (no \\\"because\\\", \\\"since\\\", \\\"due to\\\", \\\"therefore\\\", \\\"so that\\\") and no judgement (no \\\"good\\\", \\\"bad\\\", \\\"fine\\\", \\\"nice\\\", \\\"unfortunately\\\").\\n- Promise nothing that is not in the facts: no visit date, no quote, no delivery.\\n\\n{{retry}}\\n\\nAnswer with the sentence only.\\n\"; // the prompt\nreturn $input.all().map(item => { const j = item.json; return { json: Object.assign({}, j, { reply_facts: replyFacts(j), prompt: renderPrompt(PROMPT, promptFacts(j), j.retry || null) }) }; });\n"
+      },
+      "notes": "step draft_reply, the prompt: first name, owner, topic and the enquiry text after number removal, and the other owners and topics as words the reply must not use. The phone and e-mail fields never go to the model."
+    },
+    {
+      "id": "nlw-18",
+      "name": "Draft (draft_reply, real model step)",
+      "type": "@n8n/n8n-nodes-langchain.anthropic",
+      "typeVersion": 1,
+      "position": [
+        1920,
+        500
+      ],
+      "parameters": {
+        "resource": "text",
+        "operation": "message",
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "MODEL_ID"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "={{ $json.prompt }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "disabled": true,
+      "notes": "step draft_reply: THE ONE MODEL STEP, writes only text. Demo: disabled, \"Draft (draft_reply, dummy)\" returns the recorded draft. Real run: choose the model, enable, disable the dummy, and map the reply to text (not built). Parameter names not read from the installed node."
+    },
+    {
+      "id": "nlw-19",
+      "name": "Draft (draft_reply, dummy)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2160,
+        500
+      ],
+      "parameters": {
+        "jsCode": "// Example only: invented data, nothing is read from or written to a real system. Real run: disable this node and enable the real node beside it.\nconst module = { exports: {} };\nconst REC = {\"l-01\":{\"attempt_1\":\"Hello Joana, thank you for your message about a new kitchen, and Ana Costa will contact you to arrange a visit to measure.\",\"attempt_2\":\"Hello Joana, thank you for your message about a new kitchen, and Ana Costa will contact you to arrange a visit to measure.\"},\"l-02\":{\"attempt_1\":\"Hello Peter, thank you for telling us about your new kitchen, and Ana Costa will contact you about the next step.\",\"attempt_2\":\"Hello Peter, thank you for telling us about your new kitchen, and Ana Costa will contact you about the next step.\"},\"l-03\":{\"attempt_1\":\"Hello Inês, a new kitchen with fitted appliances starts from €4,500, and Ana Costa will contact you to talk about it.\",\"attempt_2\":\"Hello Inês, thank you for your question about a new kitchen and the appliances, and Ana Costa will contact you about it.\"},\"l-04\":{\"attempt_1\":\"Hello Sam, thank you for your interest in a new kitchen for a small apartment, and Ana Costa will contact you to talk it through.\",\"attempt_2\":\"Hello Sam, thank you for your interest in a new kitchen for a small apartment, and Ana Costa will contact you to talk it through.\"},\"l-05\":{\"attempt_1\":\"Hello Clara, thank you for telling us about the drawer runner, and Rui Lopes will contact you about the repair.\",\"attempt_2\":\"Hello Clara, thank you for telling us about the drawer runner, and Rui Lopes will contact you about the repair.\"},\"l-06\":{\"attempt_1\":\"Hello Tom, thank you for your message about the broken hinge, and Rui Lopes will contact you about the repair.\",\"attempt_2\":\"Hello Tom, thank you for your message about the broken hinge, and Rui Lopes will contact you about the repair.\"},\"l-07\":{\"attempt_1\":\"Hello Rita, thank you for your message about the worktop edge, and Rui Lopes will contact you about the repair.\",\"attempt_2\":\"Hello Rita, thank you for your message about the worktop edge, and Rui Lopes will contact you about the repair.\"},\"l-08\":{\"attempt_1\":\"Hello Hugo, thank you for your interest in a trade account, and Marta Reis will contact you to talk it through.\",\"attempt_2\":\"Hello Hugo, thank you for your interest in a trade account, and Marta Reis will contact you to talk it through.\"},\"l-09\":{\"attempt_1\":\"Hello Lena, thank you for your interest in a trade account, and Ana Costa will contact you to talk it through.\",\"attempt_2\":\"Hello Lena, thank you for asking about a trade account for architects, and Marta Reis will contact you to talk it through.\"},\"l-10\":{\"attempt_1\":\"Hello Mark, thank you for getting in touch again about the extractor light, and Rui Lopes will contact you about the repair.\",\"attempt_2\":\"Hello Mark, thank you for getting in touch again about the extractor light, and Rui Lopes will contact you about the repair.\"},\"l-11\":{\"attempt_1\":\"Hello Beatriz, welcome back, and thank you for your message about the new kitchen, and Ana Costa will contact you to plan the next step.\",\"attempt_2\":\"Hello Beatriz, welcome back, and thank you for your message about the new kitchen, and Ana Costa will contact you to plan the next step.\"},\"l-12\":{\"attempt_1\":\"Hello Owen, thank you for your message about your trade account, and Marta Reis will contact you about the new project.\",\"attempt_2\":\"Hello Owen, thank you for your message about your trade account, and Marta Reis will contact you about the new project.\"},\"l-13\":{\"attempt_1\":\"Hello Mark, thank you for telling us about the drawer front, and Rui Lopes will contact you about the repair.\",\"attempt_2\":\"Hello Mark, thank you for telling us about the drawer front, and Rui Lopes will contact you about the repair.\"},\"l-14\":{\"attempt_1\":\"Hello Beatriz, thank you for asking about samples for the new kitchen, and Ana Costa will contact you about the oak fronts.\",\"attempt_2\":\"Hello Beatriz, thank you for asking about samples for the new kitchen, and Ana Costa will contact you about the oak fronts.\"},\"l-17\":{\"attempt_1\":\"Hello Nuno, thank you for your message about a new kitchen, and Ana Costa will contact you about the measuring visit.\",\"attempt_2\":\"Hello Nuno, thank you for your message about a new kitchen, and Ana Costa will contact you about the measuring visit.\"},\"l-18\":{\"attempt_1\":\"Hello Grace, thank you for your message about the repair deposit, and Rui Lopes will contact you about it.\",\"attempt_2\":\"Hello Grace, thank you for your message about the repair deposit, and Rui Lopes will contact you about it.\"},\"l-19\":{\"attempt_1\":\"Hello Diogo, thank you for your interest in a trade account, and Marta Reis will contact you about the monthly payment.\",\"attempt_2\":\"Hello Diogo, thank you for your interest in a trade account, and Marta Reis will contact you about the monthly payment.\"}};\nreturn $input.all().map(item => { const j = item.json; return { json: Object.assign({}, j, { text: ((REC[j.id] || {})['attempt_' + j.attempt]) || '' }) }; });\n"
+      }
+    },
+    {
+      "id": "nlw-20",
+      "name": "Check the reply (check_reply)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2400,
+        500
+      ],
+      "parameters": {
+        "jsCode": "const module = { exports: {} };\n'use strict';\n\nconst CONFIG = {\n  channel: 'web_form',\n  maxAttempts: 2, // a failing reply is drafted once more, then the owner gets the enquiry with an empty reply box\n  needsLook: 'needs a look',\n  needsLookSlack: '#needs-a-look', // the desk that gets an enquiry with no owner\n  subject: 'Your enquiry to Demo Kitchens',\n  approvalMinutes: 9, // the demo's simulated click comes this long after the enquiry\n};\n\n\nfunction blank(v) { return v === undefined || v === null || String(v).trim() === ''; }\nfunction normEmail(s) { return blank(s) ? null : String(s).trim().toLowerCase(); }\nfunction validEmail(e) { return /^[^\\s@<>()]+@[^\\s@<>()]+\\.[a-z]{2,}$/i.test(e); }\nconst key = s => String(s || '').trim().replace(/\\s+/g, ' ').toLowerCase();\nconst firstOf = name => (blank(name) ? null : String(name).trim().split(/\\s+/)[0]);\n\nfunction normalise(body, nowIso) {\n  const b = body || {};\n  const e = normEmail(b.email);\n  const name = blank(b.name) ? null : String(b.name).trim().replace(/\\s+/g, ' ');\n  return {\n    name,\n    first_name: firstOf(name),\n    email_raw: blank(b.email) ? '' : String(b.email).trim(),\n    email: e && validEmail(e) ? e : null,\n    phone: blank(b.phone) ? null : String(b.phone).trim(),\n    topic: blank(b.topic) ? null : String(b.topic).trim(),\n    message: blank(b.message) ? '' : String(b.message).trim(),\n    received_at: blank(b.received_at) ? nowIso : String(b.received_at).trim(),\n  };\n}\n\n\nfunction findContact(contacts, email) {\n  return (contacts || []).find(c => normEmail(c.email) === email) || null;\n}\nfunction routeRow(routing, topic) {\n  const k = key(topic);\n  return k ? (routing || []).find(r => key(r.topic) === k) || null : null;\n}\n\nfunction route(n, contact, routing, flag, crmAnswered) {\n  const f = flag || { person_first: false, words: [] };\n  const base = { owner: null, owner_first: null, slack: CONFIG.needsLookSlack, tag: null, topic_label: null,\n    person_first: !!f.person_first, person_first_words: f.words || [], missing: [], why: '' };\n  if (!n.email) return Object.assign(base, { kind: 'not_known', contact_status: null, missing: ['email'], why: 'no usable email address' });\n  const status = contact ? 'existing' : 'new';\n  if (crmAnswered === false) return Object.assign(base, { kind: 'needs_look', contact_status: null, why: 'no answer from the CRM' });\n  if (!Array.isArray(routing)) return Object.assign(base, { kind: 'needs_look', contact_status: status, why: 'no answer from the routing table' });\n  const row = routeRow(routing, n.topic);\n  if (!row) return Object.assign(base, { kind: 'needs_look', contact_status: status, why: n.topic ? `no row for \"${n.topic}\" in the routing table` : 'no topic' });\n  return Object.assign(base, { kind: 'routed', contact_status: status, owner: row.owner, owner_first: firstOf(row.owner), slack: row.slack || CONFIG.needsLookSlack,\n    tag: row.tag, topic_label: key(row.topic) });\n}\n\nfunction wantsDraft(n, r) { return r.kind === 'routed' && !r.person_first && !!n.first_name; }\n\nconst union = (a, b) => [...new Set([...(a || []), ...(b || [])])];\nfunction slug(email) { return 'L-' + email.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }\n\nfunction crmRecord(n, r, contact) {\n  if (r.kind === 'not_known' || r.contact_status === null) return null;\n  const tags = r.tag ? [r.tag] : [];\n  const owner = r.owner_first || (contact && contact.owner) || null;\n  if (contact) {\n    return Object.assign({}, contact, { name: n.name || contact.name, phone: n.phone || contact.phone, tags: union(contact.tags, tags), owner,\n      created_at: n.received_at, first_reply_at: null });\n  }\n  return { lead_id: slug(n.email), email: n.email, name: n.name, phone: n.phone, tags, owner, channel: CONFIG.channel, created_at: n.received_at, first_reply_at: null };\n}\n\nfunction leadItem(item, contacts, routing, flag, nowIso) {\n  const n = normalise(item.body, nowIso);\n  const crmAnswered = Array.isArray(contacts);\n  const contact = n.email && crmAnswered ? findContact(contacts, n.email) : null;\n  const r = route(n, contact, routing, flag, crmAnswered);\n  return { id: item.id || item.case_id || null, n, route: r, record: crmRecord(n, r, contact),\n    routing: Array.isArray(routing) ? routing : null, draft_needed: wantsDraft(n, r), attempt: 1 };\n}\n\n\nfunction forModel(lead, shown, removed) {\n  const n = Object.assign({}, lead.n, { message: shown });\n  return Object.assign({}, lead, { n, shown_text: shown, numbers_removed: removed.length, removed_kinds: removed.map(x => x.kind) });\n}\n\n\nfunction figuresIn(text) { return [...String(text || '').matchAll(/\\d+(?:[.,]\\d+)*/g)].map(m => m[0]); }\n\nfunction promptFacts(lead) {\n  const r = lead.route, routing = lead.routing;\n  const labels = (routing || []).map(x => key(x.topic));\n  return { name: lead.n.first_name, owner: r.owner, must_use_word: r.topic_label, must_not_use_words: labels.filter(l => l !== r.topic_label),\n    must_not_name: [...new Set((routing || []).map(x => x.owner))].filter(o => o !== r.owner), enquiry: lead.shown_text };\n}\nfunction renderPrompt(body, facts, retry) {\n  const r = retry ? `Your previous sentence for these facts failed this check: ${retry}. Write it again so that it passes.` : '';\n  return String(body).replace('{{examples}}', '').replace('{{facts}}', JSON.stringify(facts, null, 2)).replace('{{retry}}', r).replace(/\\n{3,}/g, '\\n\\n').trim() + '\\n';\n}\n\n\nfunction replyFacts(lead) {\n  const r = lead.route, routing = lead.routing;\n  return { platform: 'reply', campaign: lead.n.first_name, fieldLabel: r.topic_label, glossary: (routing || []).map(x => key(x.topic)),\n    actor: r.owner, actorIsPerson: true, people: [...new Set((routing || []).map(x => x.owner))],\n    numbers: figuresIn(lead.shown_text), date: '', reason: false };\n}\nfunction checkReply(text, facts, runChecks) {\n  const checks = runChecks(text, facts);\n  const failed = Object.keys(checks).filter(k => checks[k]);\n  return { pass: failed.length === 0 && String(text).trim() !== '', failed, status: failed.length ? 'failed: ' + failed.join(', ') : (String(text).trim() ? 'pass' : 'failed: empty'), checks };\n}\nfunction retryText(res) { return Object.entries(res.checks).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join('; '); }\n\nfunction draftAndCheck(lead, drafter, runChecks) {\n  const facts = replyFacts(lead);\n  const attempts = [];\n  let retry = null;\n  for (let a = 1; a <= CONFIG.maxAttempts; a++) {\n    const text = String(drafter(a, retry, facts) || '').trim();\n    const res = checkReply(text, facts, runChecks);\n    attempts.push({ attempt: a, text, status: res.status });\n    if (res.pass) return { reply: text, status: 'pass', attempt: a, attempts, facts, drafted: true };\n    retry = retryText(res) || 'empty';\n  }\n  const last = attempts[attempts.length - 1];\n  return { reply: '', status: last.status, attempt: attempts.length, attempts, facts, drafted: false };\n}\nconst NO_DRAFT = { reply: '', status: 'no draft', attempt: 0, attempts: [], facts: null, drafted: false };\n\n\nfunction approvalCard(lead, d) {\n  const n = lead.n, r = lead.route;\n  const to = r.kind === 'routed' ? r.owner : CONFIG.needsLook;\n  const head = r.kind === 'not_known'\n    ? `New lead for ${to}: ${n.name || 'no name'}${n.phone ? ' (phone ' + n.phone + ')' : ''} asks about ${n.topic || 'no topic'}, but the email is \"${n.email_raw}\": no usable address, nothing can be sent.`\n    : `New lead for ${to}: ${n.name || 'no name'} (${n.email}${n.phone ? ', phone ' + n.phone : ''}) asks about ${n.topic || 'no topic'}, ${lead.route.contact_status || 'unknown'} contact.`;\n  const box = d.reply ? `Draft reply, edit or approve:\\n${d.reply}`\n    : `Reply box empty (${r.person_first ? 'a person sees this first: ' + r.person_first_words.join(', ')\n      : r.kind !== 'routed' ? r.why : d.status === 'no draft' ? 'no draft' : 'the draft failed its checks twice, ' + d.status}).`;\n  return { to, slack: r.slack, message: [head, `Enquiry: ${n.message || 'n/a'}`, box].join('\\n'), reply: d.reply, status: d.status };\n}\n\nfunction simulatedClick(lead, card) {\n  const at = new Date(Date.parse(lead.n.received_at) + CONFIG.approvalMinutes * 60000).toISOString();\n  if (!card.reply) return { approved: false, text: '', approver: null, approved_at: null };\n  return { approved: true, text: card.reply, approver: lead.route.owner, approved_at: at };\n}\n\n\nfunction mailRecord(lead, click) {\n  if (!click.approved || !click.text || !lead.n.email) return null;\n  return { to: lead.n.email, subject: CONFIG.subject, text: click.text };\n}\nfunction activityRecord(lead, click) {\n  if (!click.approved || !click.text || !lead.n.email) return null;\n  return { email: lead.n.email, activity: 'Reply sent: ' + click.text, approved_by: click.approver, date: click.approved_at.slice(0, 10),\n    first_reply_at: click.approved_at };\n}\n\nfunction answerOf(lead, d) {\n  const r = lead.route;\n  if (r.kind === 'not_known') return 'not known';\n  const st = `${r.contact_status} contact`;\n  if (r.kind === 'needs_look') return `${CONFIG.needsLook} · ${st} · no reply drafted`;\n  return `${r.owner} · ${r.tag} · ${st} · ${d.drafted ? 'reply drafted' : 'no reply drafted'}`;\n}\n\nif (typeof module !== 'undefined' && module.exports) {\n  module.exports = { CONFIG, normalise, normEmail, validEmail, findContact, routeRow, route, wantsDraft, crmRecord, leadItem, forModel, figuresIn,\n    promptFacts, renderPrompt, replyFacts, checkReply, retryText, draftAndCheck, NO_DRAFT, approvalCard, simulatedClick, mailRecord, activityRecord, answerOf, firstOf, key };\n}\n\n\n'use strict';\n\nconst leftOutWordList = name => new Proxy([], { get() { throw new Error(`word list ${name} is not in this en copy of checks.js: its word lists are LISTS.en of the language block`); } });\nconst STOPWORDS = leftOutWordList('STOPWORDS');\nconst JARGON = ['ad set','adset','ad group','bidding strategy','bid strategy','target cpa','target roas','roas','cpc','cpa','cpm','impression share','lookalike','placement','conversion value','campaign','daily budget','lifetime budget'];\nconst CAUSAL = leftOutWordList('CAUSAL');\nconst JUDGEMENT = leftOutWordList('JUDGEMENT');\n\nfunction normNumber(s) {\n  let t = s.replace(/[€$%\\s]/g, '').replace(/^\\u2212/, '-');\n  const neg = /^-\\d/.test(t);\n  if (neg) t = t.slice(1);\n  if (/^\\d{1,3}(\\.\\d{3})+(,\\d+)?$/.test(t)) t = t.replace(/\\./g, '').replace(',', '.');\n  else if (/^\\d+,\\d+$/.test(t)) t = t.replace(',', '.');\n  else t = t.replace(/,/g, '');\n  const n = Number(t);\n  return Number.isFinite(n) ? String(neg && n !== 0 ? -n : n) : null;\n}\nfunction numbersIn(text) {\n  const found = text.match(/(?:(?<![\\p{L}\\p{N}])[-\\u2212]\\s?)?€?\\s?(?:(?<![\\p{L}\\p{N}])[-\\u2212]\\s?)?\\d[\\d.,]*\\s?%?/gu) || [];\n  return found.map(t => normNumber(t.replace(/[.,]\\s?$/, ''))).filter(Boolean);\n}\nfunction words(text) { return (text.match(/[\\p{L}\\p{N}€%.,-]+/gu) || []).filter(w => /[\\p{L}\\p{N}]/u.test(w)); }\nfunction has(text, term, stem) { return new RegExp(`(^|[^\\\\p{L}])${term.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&')}${stem ? '\\\\p{L}{0,3}' : ''}([^\\\\p{L}]|$)`, 'iu').test(text); }\n\nfunction stringLeaves(v) {\n  if (typeof v === 'string') return [v];\n  if (Array.isArray(v)) return v.flatMap(stringLeaves);\n  if (v && typeof v === 'object') return Object.values(v).flatMap(stringLeaves);\n  return [];\n}\nfunction maskAgreed(text, facts, opts) {\n  if (!(opts && Array.isArray(opts.allow))) return text;\n  const terms = [...opts.allow.filter(t => typeof t === 'string'), ...stringLeaves(facts)].filter(t => t.trim()).sort((a, b) => b.length - a.length);\n  let out = text;\n  for (const t of terms) out = out.replace(new RegExp(`(?<![\\\\p{L}])${t.trim().replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&')}(?![\\\\p{L}])`, 'giu'), ' ');\n  return out;\n}\n\nconst checks = {\n  numbers(draft, facts) {\n    const allowed = new Set((facts.numbers || []).map(n => normNumber(String(n))));\n    if (facts.date) String(facts.date).split(/[-T :]/).filter(Boolean).forEach(x => allowed.add(normNumber(x))); // the event date is a fact: year, month, day\n    const bad = numbersIn(draft).filter(n => !allowed.has(n));\n    return bad.length ? `figure not in facts: ${bad.join(', ')}` : null;\n  },\n  actor(draft, facts) {\n    const people = facts.people || [];\n    const named = people.filter(p => has(draft, p));\n    if (facts.actorIsPerson) {\n      if (!has(draft, facts.actor)) return `actor ${facts.actor} not named`;\n      const other = named.filter(p => p !== facts.actor);\n      if (other.length) return `other person named: ${other.join(', ')}`;\n    } else if (named.length) {\n      return `rule made the change, draft names ${named.join(', ')}`;\n    }\n    if (facts.campaign && !has(draft, facts.campaign)) return `campaign ${facts.campaign} not named`;\n    return null;\n  },\n  field(draft, facts) {\n    if (!has(draft, facts.fieldLabel)) return `field label \"${facts.fieldLabel}\" missing`;\n    const other = (facts.glossary || []).filter(l => l !== facts.fieldLabel && has(draft, l));\n    return other.length ? `other field named: ${other.join(', ')}` : null;\n  },\n  length(draft) {\n    const terminators = (draft.replace(/\\d[.,]\\d/g, '0').match(/[.!?](\\s|$)/g) || []).length;\n    if (terminators !== 1) return `${terminators} sentence terminators, need 1`;\n    const n = words(draft).length;\n    return n < 12 || n > 40 ? `${n} words, need 12–40` : null;\n  },\n  language(draft, facts, opts) {\n    const ws = words(draft).map(w => w.toLowerCase().replace(/[.,]$/, ''));\n    const share = ws.filter(w => STOPWORDS.includes(w)).length / Math.max(ws.length, 1);\n    if (share < 0.15) return `stopword share ${(share * 100).toFixed(0)} %, need ≥ 15 %`;\n    const jargon = JARGON.filter(j => has(maskAgreed(draft, facts, opts), j));\n    return jargon.length ? `platform jargon: ${jargon.join(', ')}` : null;\n  },\n  reasons(draft, facts) {\n    if (facts.reason) return null;\n    const found = CAUSAL.filter(c => has(draft, c));\n    return found.length ? `reason given without one in the facts: \"${found.join('\", \"')}\"` : null;\n  },\n  judgement(draft) {\n    const found = JUDGEMENT.filter(j => has(draft, j, true)); // stem match\n    return found.length ? `judgement word: ${found.join(', ')}` : null;\n  },\n};\n\nfunction runAll(draft, facts, opts) {\n  const out = {};\n  for (const [name, fn] of Object.entries(checks)) out[name] = fn(draft, facts, opts); // null = pass, string = why it failed\n  return out;\n}\n\nmodule.exports = { checks, runAll, numbersIn, normNumber, STOPWORDS, JARGON, CAUSAL, JUDGEMENT };\n\n\nconst LISTS = {\n  en: {\n    name: 'English',\n    STOPWORDS: ['the','a','an','of','is','on','to','and','in','for','with','by','not','that','this','at','from','are','was','were','be','been','has','have','it','its','as','or','will','can','per','our'],\n    CAUSAL: ['because','since','as a result','due to','owing to','therefore','thus','hence','so that','consequently','which is why','in order to','thanks to','on account of'],\n    JUDGEMENT: ['good','bad','worrying','too high','too low','too tight','too loose','better','worse','fine','wise','unwise','unfortunately','fortunately','notable','risk','risky','dangerous','nice','disappointing','strong','weak','wrong','justified','unjustified','a pity'],\n  },\n};\n\nfunction checksFor(language) {\n  const L = Object.prototype.hasOwnProperty.call(LISTS, language) ? LISTS[language] : null;\n  if (!L) throw new Error(`lib/checks/language.js: unknown language ${JSON.stringify(language)}; known: ${Object.keys(LISTS).join(', ')}`);\n  return {\n    numbers: EN_READING.numbers, // the en reading block below: English numbers\n    actor: EN_READING.actor, // the en reading block below: names whatever their case\n    field: checks.field,\n    length: checks.length,\n    language(draft, facts, opts) {\n      const ws = words(draft).map(w => w.toLowerCase().replace(/[.,]$/, ''));\n      const share = ws.filter(w => L.STOPWORDS.includes(w)).length / Math.max(ws.length, 1);\n      if (share < 0.15) return `${L.name} stopword share ${(share * 100).toFixed(0)} %, need ≥ 15 %`;\n      const jargon = JARGON.filter(j => has(maskAgreed(draft, facts, opts), j));\n      return jargon.length ? `platform jargon: ${jargon.join(', ')}` : null;\n    },\n    reasons(draft, facts) {\n      if (facts.reason) return null;\n      const found = L.CAUSAL.filter(c => has(draft, c));\n      return found.length ? `reason given without one in the facts: \"${found.join('\", \"')}\"` : null;\n    },\n    judgement(draft) {\n      const found = L.JUDGEMENT.filter(j => has(draft, j, true)); // stem match, as in checks.js: wise, wisely\n      return found.length ? `judgement word: ${found.join(', ')}` : null;\n    },\n  };\n}\n\nfunction runAllFor(language) {\n  const set = checksFor(language);\n  return function runAllInLanguage(draft, facts, opts) {\n    const out = {};\n    for (const [name, fn] of Object.entries(set)) out[name] = fn(draft, facts, opts); // null = pass, string = why it failed\n    return out;\n  };\n}\nfunction normNumberEn(s) {\n  const raw = s.trim();\n  let t = s.replace(/[€$%\\s]/g, '').replace(/^−/, '-');\n  const neg = /^-\\d/.test(t);\n  if (neg) t = t.slice(1);\n  if (/^\\d{1,3}(,\\d{3})+(\\.\\d+)?$/.test(t)) t = t.replace(/,/g, '');\n  else if (t.includes(',')) return raw;\n  const n = Number(t);\n  return Number.isFinite(n) ? String(neg && n !== 0 ? -n : n) : raw;\n}\nfunction numbersInEn(text) {\n  const found = text.match(/(?:(?<![\\p{L}\\p{N}])[-−]\\s?)?€?\\s?(?:(?<![\\p{L}\\p{N}])[-−]\\s?)?\\d[\\d.,]*\\s?%?/gu) || [];\n  return found.map(t => normNumberEn(t.replace(/[.,]\\s?$/, ''))).filter(Boolean);\n}\nconst sameName = (a, b) => String(a).trim().toLowerCase() === String(b).trim().toLowerCase();\nconst EN_READING = {\n  numbers(draft, facts) {\n    const allowed = new Set((facts.numbers || []).map(n => normNumberEn(String(n))));\n    if (facts.date) String(facts.date).split(/[-T :]/).filter(Boolean).forEach(x => allowed.add(normNumberEn(x))); // the event date is a fact: year, month, day\n    const bad = numbersInEn(draft).filter(n => !allowed.has(n));\n    return bad.length ? `figure not in facts: ${bad.join(', ')}` : null;\n  },\n  actor(draft, facts) {\n    const people = facts.people || [];\n    const named = people.filter(p => has(draft, p));\n    if (facts.actorIsPerson) {\n      if (!has(draft, facts.actor)) return `actor ${facts.actor} not named`;\n      const other = named.filter(p => !sameName(p, facts.actor));\n      if (other.length) return `other person named: ${other.join(', ')}`;\n    } else if (named.length) {\n      return `rule made the change, draft names ${named.join(', ')}`;\n    }\n    if (facts.campaign && !has(draft, facts.campaign)) return `campaign ${facts.campaign} not named`;\n    return null;\n  },\n};\nconst LANGUAGE = \"en\"; // the checks read English\n\nconst runChecks = runAllFor(LANGUAGE);\nreturn $input.all().map(item => { const j = item.json; const res = checkReply(j.text, j.reply_facts, runChecks); return { json: Object.assign({}, j, { check: { pass: res.pass, status: res.status, failed: res.failed }, retry_next: retryText(res), attempts: (j.attempts || []).concat([{ attempt: j.attempt, text: j.text, status: res.status }]) }) }; });\n"
+      },
+      "notes": "step check_reply: the reply against the enquiry with the seven checks (numbers, actor, field, length, language, reasons, judgement)."
+    },
+    {
+      "id": "nlw-21",
+      "name": "All checks pass?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2640,
+        500
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "nlw-all-checks-pass-",
+              "leftValue": "={{ $json.check.pass }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "nlw-22",
+      "name": "Second try?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2880,
+        700
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "nlw-second-try-",
+              "leftValue": "={{ $json.attempt }}",
+              "rightValue": 2,
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "notes": "A failing reply is drafted once more; after the second attempt the owner gets the enquiry with an empty reply box."
+    },
+    {
+      "id": "nlw-23",
+      "name": "Regenerate once",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3120,
+        900
+      ],
+      "parameters": {
+        "jsCode": "return $input.all().map(item => { const j = item.json; return { json: Object.assign({}, j, { attempt: j.attempt + 1, retry: j.retry_next || 'empty', text: undefined, check: undefined }) }; });\n"
+      }
+    },
+    {
+      "id": "nlw-24",
+      "name": "Empty reply box",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3120,
+        700
+      ],
+      "parameters": {
+        "jsCode": "const module = { exports: {} };\n'use strict';\n\nconst CONFIG = {\n  channel: 'web_form',\n  maxAttempts: 2, // a failing reply is drafted once more, then the owner gets the enquiry with an empty reply box\n  needsLook: 'needs a look',\n  needsLookSlack: '#needs-a-look', // the desk that gets an enquiry with no owner\n  subject: 'Your enquiry to Demo Kitchens',\n  approvalMinutes: 9, // the demo's simulated click comes this long after the enquiry\n};\n\n\nfunction blank(v) { return v === undefined || v === null || String(v).trim() === ''; }\nfunction normEmail(s) { return blank(s) ? null : String(s).trim().toLowerCase(); }\nfunction validEmail(e) { return /^[^\\s@<>()]+@[^\\s@<>()]+\\.[a-z]{2,}$/i.test(e); }\nconst key = s => String(s || '').trim().replace(/\\s+/g, ' ').toLowerCase();\nconst firstOf = name => (blank(name) ? null : String(name).trim().split(/\\s+/)[0]);\n\nfunction normalise(body, nowIso) {\n  const b = body || {};\n  const e = normEmail(b.email);\n  const name = blank(b.name) ? null : String(b.name).trim().replace(/\\s+/g, ' ');\n  return {\n    name,\n    first_name: firstOf(name),\n    email_raw: blank(b.email) ? '' : String(b.email).trim(),\n    email: e && validEmail(e) ? e : null,\n    phone: blank(b.phone) ? null : String(b.phone).trim(),\n    topic: blank(b.topic) ? null : String(b.topic).trim(),\n    message: blank(b.message) ? '' : String(b.message).trim(),\n    received_at: blank(b.received_at) ? nowIso : String(b.received_at).trim(),\n  };\n}\n\n\nfunction findContact(contacts, email) {\n  return (contacts || []).find(c => normEmail(c.email) === email) || null;\n}\nfunction routeRow(routing, topic) {\n  const k = key(topic);\n  return k ? (routing || []).find(r => key(r.topic) === k) || null : null;\n}\n\nfunction route(n, contact, routing, flag, crmAnswered) {\n  const f = flag || { person_first: false, words: [] };\n  const base = { owner: null, owner_first: null, slack: CONFIG.needsLookSlack, tag: null, topic_label: null,\n    person_first: !!f.person_first, person_first_words: f.words || [], missing: [], why: '' };\n  if (!n.email) return Object.assign(base, { kind: 'not_known', contact_status: null, missing: ['email'], why: 'no usable email address' });\n  const status = contact ? 'existing' : 'new';\n  if (crmAnswered === false) return Object.assign(base, { kind: 'needs_look', contact_status: null, why: 'no answer from the CRM' });\n  if (!Array.isArray(routing)) return Object.assign(base, { kind: 'needs_look', contact_status: status, why: 'no answer from the routing table' });\n  const row = routeRow(routing, n.topic);\n  if (!row) return Object.assign(base, { kind: 'needs_look', contact_status: status, why: n.topic ? `no row for \"${n.topic}\" in the routing table` : 'no topic' });\n  return Object.assign(base, { kind: 'routed', contact_status: status, owner: row.owner, owner_first: firstOf(row.owner), slack: row.slack || CONFIG.needsLookSlack,\n    tag: row.tag, topic_label: key(row.topic) });\n}\n\nfunction wantsDraft(n, r) { return r.kind === 'routed' && !r.person_first && !!n.first_name; }\n\nconst union = (a, b) => [...new Set([...(a || []), ...(b || [])])];\nfunction slug(email) { return 'L-' + email.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }\n\nfunction crmRecord(n, r, contact) {\n  if (r.kind === 'not_known' || r.contact_status === null) return null;\n  const tags = r.tag ? [r.tag] : [];\n  const owner = r.owner_first || (contact && contact.owner) || null;\n  if (contact) {\n    return Object.assign({}, contact, { name: n.name || contact.name, phone: n.phone || contact.phone, tags: union(contact.tags, tags), owner,\n      created_at: n.received_at, first_reply_at: null });\n  }\n  return { lead_id: slug(n.email), email: n.email, name: n.name, phone: n.phone, tags, owner, channel: CONFIG.channel, created_at: n.received_at, first_reply_at: null };\n}\n\nfunction leadItem(item, contacts, routing, flag, nowIso) {\n  const n = normalise(item.body, nowIso);\n  const crmAnswered = Array.isArray(contacts);\n  const contact = n.email && crmAnswered ? findContact(contacts, n.email) : null;\n  const r = route(n, contact, routing, flag, crmAnswered);\n  return { id: item.id || item.case_id || null, n, route: r, record: crmRecord(n, r, contact),\n    routing: Array.isArray(routing) ? routing : null, draft_needed: wantsDraft(n, r), attempt: 1 };\n}\n\n\nfunction forModel(lead, shown, removed) {\n  const n = Object.assign({}, lead.n, { message: shown });\n  return Object.assign({}, lead, { n, shown_text: shown, numbers_removed: removed.length, removed_kinds: removed.map(x => x.kind) });\n}\n\n\nfunction figuresIn(text) { return [...String(text || '').matchAll(/\\d+(?:[.,]\\d+)*/g)].map(m => m[0]); }\n\nfunction promptFacts(lead) {\n  const r = lead.route, routing = lead.routing;\n  const labels = (routing || []).map(x => key(x.topic));\n  return { name: lead.n.first_name, owner: r.owner, must_use_word: r.topic_label, must_not_use_words: labels.filter(l => l !== r.topic_label),\n    must_not_name: [...new Set((routing || []).map(x => x.owner))].filter(o => o !== r.owner), enquiry: lead.shown_text };\n}\nfunction renderPrompt(body, facts, retry) {\n  const r = retry ? `Your previous sentence for these facts failed this check: ${retry}. Write it again so that it passes.` : '';\n  return String(body).replace('{{examples}}', '').replace('{{facts}}', JSON.stringify(facts, null, 2)).replace('{{retry}}', r).replace(/\\n{3,}/g, '\\n\\n').trim() + '\\n';\n}\n\n\nfunction replyFacts(lead) {\n  const r = lead.route, routing = lead.routing;\n  return { platform: 'reply', campaign: lead.n.first_name, fieldLabel: r.topic_label, glossary: (routing || []).map(x => key(x.topic)),\n    actor: r.owner, actorIsPerson: true, people: [...new Set((routing || []).map(x => x.owner))],\n    numbers: figuresIn(lead.shown_text), date: '', reason: false };\n}\nfunction checkReply(text, facts, runChecks) {\n  const checks = runChecks(text, facts);\n  const failed = Object.keys(checks).filter(k => checks[k]);\n  return { pass: failed.length === 0 && String(text).trim() !== '', failed, status: failed.length ? 'failed: ' + failed.join(', ') : (String(text).trim() ? 'pass' : 'failed: empty'), checks };\n}\nfunction retryText(res) { return Object.entries(res.checks).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join('; '); }\n\nfunction draftAndCheck(lead, drafter, runChecks) {\n  const facts = replyFacts(lead);\n  const attempts = [];\n  let retry = null;\n  for (let a = 1; a <= CONFIG.maxAttempts; a++) {\n    const text = String(drafter(a, retry, facts) || '').trim();\n    const res = checkReply(text, facts, runChecks);\n    attempts.push({ attempt: a, text, status: res.status });\n    if (res.pass) return { reply: text, status: 'pass', attempt: a, attempts, facts, drafted: true };\n    retry = retryText(res) || 'empty';\n  }\n  const last = attempts[attempts.length - 1];\n  return { reply: '', status: last.status, attempt: attempts.length, attempts, facts, drafted: false };\n}\nconst NO_DRAFT = { reply: '', status: 'no draft', attempt: 0, attempts: [], facts: null, drafted: false };\n\n\nfunction approvalCard(lead, d) {\n  const n = lead.n, r = lead.route;\n  const to = r.kind === 'routed' ? r.owner : CONFIG.needsLook;\n  const head = r.kind === 'not_known'\n    ? `New lead for ${to}: ${n.name || 'no name'}${n.phone ? ' (phone ' + n.phone + ')' : ''} asks about ${n.topic || 'no topic'}, but the email is \"${n.email_raw}\": no usable address, nothing can be sent.`\n    : `New lead for ${to}: ${n.name || 'no name'} (${n.email}${n.phone ? ', phone ' + n.phone : ''}) asks about ${n.topic || 'no topic'}, ${lead.route.contact_status || 'unknown'} contact.`;\n  const box = d.reply ? `Draft reply, edit or approve:\\n${d.reply}`\n    : `Reply box empty (${r.person_first ? 'a person sees this first: ' + r.person_first_words.join(', ')\n      : r.kind !== 'routed' ? r.why : d.status === 'no draft' ? 'no draft' : 'the draft failed its checks twice, ' + d.status}).`;\n  return { to, slack: r.slack, message: [head, `Enquiry: ${n.message || 'n/a'}`, box].join('\\n'), reply: d.reply, status: d.status };\n}\n\nfunction simulatedClick(lead, card) {\n  const at = new Date(Date.parse(lead.n.received_at) + CONFIG.approvalMinutes * 60000).toISOString();\n  if (!card.reply) return { approved: false, text: '', approver: null, approved_at: null };\n  return { approved: true, text: card.reply, approver: lead.route.owner, approved_at: at };\n}\n\n\nfunction mailRecord(lead, click) {\n  if (!click.approved || !click.text || !lead.n.email) return null;\n  return { to: lead.n.email, subject: CONFIG.subject, text: click.text };\n}\nfunction activityRecord(lead, click) {\n  if (!click.approved || !click.text || !lead.n.email) return null;\n  return { email: lead.n.email, activity: 'Reply sent: ' + click.text, approved_by: click.approver, date: click.approved_at.slice(0, 10),\n    first_reply_at: click.approved_at };\n}\n\nfunction answerOf(lead, d) {\n  const r = lead.route;\n  if (r.kind === 'not_known') return 'not known';\n  const st = `${r.contact_status} contact`;\n  if (r.kind === 'needs_look') return `${CONFIG.needsLook} · ${st} · no reply drafted`;\n  return `${r.owner} · ${r.tag} · ${st} · ${d.drafted ? 'reply drafted' : 'no reply drafted'}`;\n}\n\nif (typeof module !== 'undefined' && module.exports) {\n  module.exports = { CONFIG, normalise, normEmail, validEmail, findContact, routeRow, route, wantsDraft, crmRecord, leadItem, forModel, figuresIn,\n    promptFacts, renderPrompt, replyFacts, checkReply, retryText, draftAndCheck, NO_DRAFT, approvalCard, simulatedClick, mailRecord, activityRecord, answerOf, firstOf, key };\n}\n\nreturn $input.all().map(item => { const j = item.json; return { json: Object.assign({}, j, { d: { reply: '', status: j.check.status, attempt: j.attempt, attempts: j.attempts, drafted: false } }) }; });\n"
+      }
+    },
+    {
+      "id": "nlw-25",
+      "name": "Approval request text (approve_reply)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3360,
+        500
+      ],
+      "parameters": {
+        "jsCode": "const module = { exports: {} };\n'use strict';\n\nconst CONFIG = {\n  channel: 'web_form',\n  maxAttempts: 2, // a failing reply is drafted once more, then the owner gets the enquiry with an empty reply box\n  needsLook: 'needs a look',\n  needsLookSlack: '#needs-a-look', // the desk that gets an enquiry with no owner\n  subject: 'Your enquiry to Demo Kitchens',\n  approvalMinutes: 9, // the demo's simulated click comes this long after the enquiry\n};\n\n\nfunction blank(v) { return v === undefined || v === null || String(v).trim() === ''; }\nfunction normEmail(s) { return blank(s) ? null : String(s).trim().toLowerCase(); }\nfunction validEmail(e) { return /^[^\\s@<>()]+@[^\\s@<>()]+\\.[a-z]{2,}$/i.test(e); }\nconst key = s => String(s || '').trim().replace(/\\s+/g, ' ').toLowerCase();\nconst firstOf = name => (blank(name) ? null : String(name).trim().split(/\\s+/)[0]);\n\nfunction normalise(body, nowIso) {\n  const b = body || {};\n  const e = normEmail(b.email);\n  const name = blank(b.name) ? null : String(b.name).trim().replace(/\\s+/g, ' ');\n  return {\n    name,\n    first_name: firstOf(name),\n    email_raw: blank(b.email) ? '' : String(b.email).trim(),\n    email: e && validEmail(e) ? e : null,\n    phone: blank(b.phone) ? null : String(b.phone).trim(),\n    topic: blank(b.topic) ? null : String(b.topic).trim(),\n    message: blank(b.message) ? '' : String(b.message).trim(),\n    received_at: blank(b.received_at) ? nowIso : String(b.received_at).trim(),\n  };\n}\n\n\nfunction findContact(contacts, email) {\n  return (contacts || []).find(c => normEmail(c.email) === email) || null;\n}\nfunction routeRow(routing, topic) {\n  const k = key(topic);\n  return k ? (routing || []).find(r => key(r.topic) === k) || null : null;\n}\n\nfunction route(n, contact, routing, flag, crmAnswered) {\n  const f = flag || { person_first: false, words: [] };\n  const base = { owner: null, owner_first: null, slack: CONFIG.needsLookSlack, tag: null, topic_label: null,\n    person_first: !!f.person_first, person_first_words: f.words || [], missing: [], why: '' };\n  if (!n.email) return Object.assign(base, { kind: 'not_known', contact_status: null, missing: ['email'], why: 'no usable email address' });\n  const status = contact ? 'existing' : 'new';\n  if (crmAnswered === false) return Object.assign(base, { kind: 'needs_look', contact_status: null, why: 'no answer from the CRM' });\n  if (!Array.isArray(routing)) return Object.assign(base, { kind: 'needs_look', contact_status: status, why: 'no answer from the routing table' });\n  const row = routeRow(routing, n.topic);\n  if (!row) return Object.assign(base, { kind: 'needs_look', contact_status: status, why: n.topic ? `no row for \"${n.topic}\" in the routing table` : 'no topic' });\n  return Object.assign(base, { kind: 'routed', contact_status: status, owner: row.owner, owner_first: firstOf(row.owner), slack: row.slack || CONFIG.needsLookSlack,\n    tag: row.tag, topic_label: key(row.topic) });\n}\n\nfunction wantsDraft(n, r) { return r.kind === 'routed' && !r.person_first && !!n.first_name; }\n\nconst union = (a, b) => [...new Set([...(a || []), ...(b || [])])];\nfunction slug(email) { return 'L-' + email.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }\n\nfunction crmRecord(n, r, contact) {\n  if (r.kind === 'not_known' || r.contact_status === null) return null;\n  const tags = r.tag ? [r.tag] : [];\n  const owner = r.owner_first || (contact && contact.owner) || null;\n  if (contact) {\n    return Object.assign({}, contact, { name: n.name || contact.name, phone: n.phone || contact.phone, tags: union(contact.tags, tags), owner,\n      created_at: n.received_at, first_reply_at: null });\n  }\n  return { lead_id: slug(n.email), email: n.email, name: n.name, phone: n.phone, tags, owner, channel: CONFIG.channel, created_at: n.received_at, first_reply_at: null };\n}\n\nfunction leadItem(item, contacts, routing, flag, nowIso) {\n  const n = normalise(item.body, nowIso);\n  const crmAnswered = Array.isArray(contacts);\n  const contact = n.email && crmAnswered ? findContact(contacts, n.email) : null;\n  const r = route(n, contact, routing, flag, crmAnswered);\n  return { id: item.id || item.case_id || null, n, route: r, record: crmRecord(n, r, contact),\n    routing: Array.isArray(routing) ? routing : null, draft_needed: wantsDraft(n, r), attempt: 1 };\n}\n\n\nfunction forModel(lead, shown, removed) {\n  const n = Object.assign({}, lead.n, { message: shown });\n  return Object.assign({}, lead, { n, shown_text: shown, numbers_removed: removed.length, removed_kinds: removed.map(x => x.kind) });\n}\n\n\nfunction figuresIn(text) { return [...String(text || '').matchAll(/\\d+(?:[.,]\\d+)*/g)].map(m => m[0]); }\n\nfunction promptFacts(lead) {\n  const r = lead.route, routing = lead.routing;\n  const labels = (routing || []).map(x => key(x.topic));\n  return { name: lead.n.first_name, owner: r.owner, must_use_word: r.topic_label, must_not_use_words: labels.filter(l => l !== r.topic_label),\n    must_not_name: [...new Set((routing || []).map(x => x.owner))].filter(o => o !== r.owner), enquiry: lead.shown_text };\n}\nfunction renderPrompt(body, facts, retry) {\n  const r = retry ? `Your previous sentence for these facts failed this check: ${retry}. Write it again so that it passes.` : '';\n  return String(body).replace('{{examples}}', '').replace('{{facts}}', JSON.stringify(facts, null, 2)).replace('{{retry}}', r).replace(/\\n{3,}/g, '\\n\\n').trim() + '\\n';\n}\n\n\nfunction replyFacts(lead) {\n  const r = lead.route, routing = lead.routing;\n  return { platform: 'reply', campaign: lead.n.first_name, fieldLabel: r.topic_label, glossary: (routing || []).map(x => key(x.topic)),\n    actor: r.owner, actorIsPerson: true, people: [...new Set((routing || []).map(x => x.owner))],\n    numbers: figuresIn(lead.shown_text), date: '', reason: false };\n}\nfunction checkReply(text, facts, runChecks) {\n  const checks = runChecks(text, facts);\n  const failed = Object.keys(checks).filter(k => checks[k]);\n  return { pass: failed.length === 0 && String(text).trim() !== '', failed, status: failed.length ? 'failed: ' + failed.join(', ') : (String(text).trim() ? 'pass' : 'failed: empty'), checks };\n}\nfunction retryText(res) { return Object.entries(res.checks).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join('; '); }\n\nfunction draftAndCheck(lead, drafter, runChecks) {\n  const facts = replyFacts(lead);\n  const attempts = [];\n  let retry = null;\n  for (let a = 1; a <= CONFIG.maxAttempts; a++) {\n    const text = String(drafter(a, retry, facts) || '').trim();\n    const res = checkReply(text, facts, runChecks);\n    attempts.push({ attempt: a, text, status: res.status });\n    if (res.pass) return { reply: text, status: 'pass', attempt: a, attempts, facts, drafted: true };\n    retry = retryText(res) || 'empty';\n  }\n  const last = attempts[attempts.length - 1];\n  return { reply: '', status: last.status, attempt: attempts.length, attempts, facts, drafted: false };\n}\nconst NO_DRAFT = { reply: '', status: 'no draft', attempt: 0, attempts: [], facts: null, drafted: false };\n\n\nfunction approvalCard(lead, d) {\n  const n = lead.n, r = lead.route;\n  const to = r.kind === 'routed' ? r.owner : CONFIG.needsLook;\n  const head = r.kind === 'not_known'\n    ? `New lead for ${to}: ${n.name || 'no name'}${n.phone ? ' (phone ' + n.phone + ')' : ''} asks about ${n.topic || 'no topic'}, but the email is \"${n.email_raw}\": no usable address, nothing can be sent.`\n    : `New lead for ${to}: ${n.name || 'no name'} (${n.email}${n.phone ? ', phone ' + n.phone : ''}) asks about ${n.topic || 'no topic'}, ${lead.route.contact_status || 'unknown'} contact.`;\n  const box = d.reply ? `Draft reply, edit or approve:\\n${d.reply}`\n    : `Reply box empty (${r.person_first ? 'a person sees this first: ' + r.person_first_words.join(', ')\n      : r.kind !== 'routed' ? r.why : d.status === 'no draft' ? 'no draft' : 'the draft failed its checks twice, ' + d.status}).`;\n  return { to, slack: r.slack, message: [head, `Enquiry: ${n.message || 'n/a'}`, box].join('\\n'), reply: d.reply, status: d.status };\n}\n\nfunction simulatedClick(lead, card) {\n  const at = new Date(Date.parse(lead.n.received_at) + CONFIG.approvalMinutes * 60000).toISOString();\n  if (!card.reply) return { approved: false, text: '', approver: null, approved_at: null };\n  return { approved: true, text: card.reply, approver: lead.route.owner, approved_at: at };\n}\n\n\nfunction mailRecord(lead, click) {\n  if (!click.approved || !click.text || !lead.n.email) return null;\n  return { to: lead.n.email, subject: CONFIG.subject, text: click.text };\n}\nfunction activityRecord(lead, click) {\n  if (!click.approved || !click.text || !lead.n.email) return null;\n  return { email: lead.n.email, activity: 'Reply sent: ' + click.text, approved_by: click.approver, date: click.approved_at.slice(0, 10),\n    first_reply_at: click.approved_at };\n}\n\nfunction answerOf(lead, d) {\n  const r = lead.route;\n  if (r.kind === 'not_known') return 'not known';\n  const st = `${r.contact_status} contact`;\n  if (r.kind === 'needs_look') return `${CONFIG.needsLook} · ${st} · no reply drafted`;\n  return `${r.owner} · ${r.tag} · ${st} · ${d.drafted ? 'reply drafted' : 'no reply drafted'}`;\n}\n\nif (typeof module !== 'undefined' && module.exports) {\n  module.exports = { CONFIG, normalise, normEmail, validEmail, findContact, routeRow, route, wantsDraft, crmRecord, leadItem, forModel, figuresIn,\n    promptFacts, renderPrompt, replyFacts, checkReply, retryText, draftAndCheck, NO_DRAFT, approvalCard, simulatedClick, mailRecord, activityRecord, answerOf, firstOf, key };\n}\n\nreturn $input.all().map(item => { const j = item.json; const d = j.d || { reply: j.text, status: 'pass', attempt: j.attempt, attempts: j.attempts, drafted: true };\n  const card = approvalCard(j, d);\n  return { json: Object.assign({}, j, { d, card, slack: card.slack, message: card.message }) }; });\n"
+      },
+      "notes": "step approve_reply, the request text. The approval request is also the owner's new-lead alert, so every enquiry gets one (the needs-a-look desk when there is no owner)."
+    },
+    {
+      "id": "nlw-26",
+      "name": "The owner approves the reply (approve_reply)",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        3600,
+        500
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "sendAndWait",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $json.slack }}"
+        },
+        "message": "={{ $json.message }}",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double"
+          }
+        },
+        "options": {}
+      },
+      "disabled": true,
+      "notes": "step approve_reply: THE HUMAN CLICK. The owner reads the request and approves or declines; nothing goes to the enquirer without it. As set (approval type double) it has buttons only: editing the reply, or writing one into an empty reply box, needs a free-text response and is not built. Slack Send and Wait, or mail, whichever you use. Real run: enable, disable \"Simulated click (dummy)\". Parameter names not read from the installed node; not run."
+    },
+    {
+      "id": "nlw-27",
+      "name": "Simulated click (dummy)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3840,
+        500
+      ],
+      "parameters": {
+        "jsCode": "// Example only: invented data, nothing is read from or written to a real system. Real run: disable this node and enable the real node beside it.\nconst module = { exports: {} };\n'use strict';\n\nconst CONFIG = {\n  channel: 'web_form',\n  maxAttempts: 2, // a failing reply is drafted once more, then the owner gets the enquiry with an empty reply box\n  needsLook: 'needs a look',\n  needsLookSlack: '#needs-a-look', // the desk that gets an enquiry with no owner\n  subject: 'Your enquiry to Demo Kitchens',\n  approvalMinutes: 9, // the demo's simulated click comes this long after the enquiry\n};\n\n\nfunction blank(v) { return v === undefined || v === null || String(v).trim() === ''; }\nfunction normEmail(s) { return blank(s) ? null : String(s).trim().toLowerCase(); }\nfunction validEmail(e) { return /^[^\\s@<>()]+@[^\\s@<>()]+\\.[a-z]{2,}$/i.test(e); }\nconst key = s => String(s || '').trim().replace(/\\s+/g, ' ').toLowerCase();\nconst firstOf = name => (blank(name) ? null : String(name).trim().split(/\\s+/)[0]);\n\nfunction normalise(body, nowIso) {\n  const b = body || {};\n  const e = normEmail(b.email);\n  const name = blank(b.name) ? null : String(b.name).trim().replace(/\\s+/g, ' ');\n  return {\n    name,\n    first_name: firstOf(name),\n    email_raw: blank(b.email) ? '' : String(b.email).trim(),\n    email: e && validEmail(e) ? e : null,\n    phone: blank(b.phone) ? null : String(b.phone).trim(),\n    topic: blank(b.topic) ? null : String(b.topic).trim(),\n    message: blank(b.message) ? '' : String(b.message).trim(),\n    received_at: blank(b.received_at) ? nowIso : String(b.received_at).trim(),\n  };\n}\n\n\nfunction findContact(contacts, email) {\n  return (contacts || []).find(c => normEmail(c.email) === email) || null;\n}\nfunction routeRow(routing, topic) {\n  const k = key(topic);\n  return k ? (routing || []).find(r => key(r.topic) === k) || null : null;\n}\n\nfunction route(n, contact, routing, flag, crmAnswered) {\n  const f = flag || { person_first: false, words: [] };\n  const base = { owner: null, owner_first: null, slack: CONFIG.needsLookSlack, tag: null, topic_label: null,\n    person_first: !!f.person_first, person_first_words: f.words || [], missing: [], why: '' };\n  if (!n.email) return Object.assign(base, { kind: 'not_known', contact_status: null, missing: ['email'], why: 'no usable email address' });\n  const status = contact ? 'existing' : 'new';\n  if (crmAnswered === false) return Object.assign(base, { kind: 'needs_look', contact_status: null, why: 'no answer from the CRM' });\n  if (!Array.isArray(routing)) return Object.assign(base, { kind: 'needs_look', contact_status: status, why: 'no answer from the routing table' });\n  const row = routeRow(routing, n.topic);\n  if (!row) return Object.assign(base, { kind: 'needs_look', contact_status: status, why: n.topic ? `no row for \"${n.topic}\" in the routing table` : 'no topic' });\n  return Object.assign(base, { kind: 'routed', contact_status: status, owner: row.owner, owner_first: firstOf(row.owner), slack: row.slack || CONFIG.needsLookSlack,\n    tag: row.tag, topic_label: key(row.topic) });\n}\n\nfunction wantsDraft(n, r) { return r.kind === 'routed' && !r.person_first && !!n.first_name; }\n\nconst union = (a, b) => [...new Set([...(a || []), ...(b || [])])];\nfunction slug(email) { return 'L-' + email.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }\n\nfunction crmRecord(n, r, contact) {\n  if (r.kind === 'not_known' || r.contact_status === null) return null;\n  const tags = r.tag ? [r.tag] : [];\n  const owner = r.owner_first || (contact && contact.owner) || null;\n  if (contact) {\n    return Object.assign({}, contact, { name: n.name || contact.name, phone: n.phone || contact.phone, tags: union(contact.tags, tags), owner,\n      created_at: n.received_at, first_reply_at: null });\n  }\n  return { lead_id: slug(n.email), email: n.email, name: n.name, phone: n.phone, tags, owner, channel: CONFIG.channel, created_at: n.received_at, first_reply_at: null };\n}\n\nfunction leadItem(item, contacts, routing, flag, nowIso) {\n  const n = normalise(item.body, nowIso);\n  const crmAnswered = Array.isArray(contacts);\n  const contact = n.email && crmAnswered ? findContact(contacts, n.email) : null;\n  const r = route(n, contact, routing, flag, crmAnswered);\n  return { id: item.id || item.case_id || null, n, route: r, record: crmRecord(n, r, contact),\n    routing: Array.isArray(routing) ? routing : null, draft_needed: wantsDraft(n, r), attempt: 1 };\n}\n\n\nfunction forModel(lead, shown, removed) {\n  const n = Object.assign({}, lead.n, { message: shown });\n  return Object.assign({}, lead, { n, shown_text: shown, numbers_removed: removed.length, removed_kinds: removed.map(x => x.kind) });\n}\n\n\nfunction figuresIn(text) { return [...String(text || '').matchAll(/\\d+(?:[.,]\\d+)*/g)].map(m => m[0]); }\n\nfunction promptFacts(lead) {\n  const r = lead.route, routing = lead.routing;\n  const labels = (routing || []).map(x => key(x.topic));\n  return { name: lead.n.first_name, owner: r.owner, must_use_word: r.topic_label, must_not_use_words: labels.filter(l => l !== r.topic_label),\n    must_not_name: [...new Set((routing || []).map(x => x.owner))].filter(o => o !== r.owner), enquiry: lead.shown_text };\n}\nfunction renderPrompt(body, facts, retry) {\n  const r = retry ? `Your previous sentence for these facts failed this check: ${retry}. Write it again so that it passes.` : '';\n  return String(body).replace('{{examples}}', '').replace('{{facts}}', JSON.stringify(facts, null, 2)).replace('{{retry}}', r).replace(/\\n{3,}/g, '\\n\\n').trim() + '\\n';\n}\n\n\nfunction replyFacts(lead) {\n  const r = lead.route, routing = lead.routing;\n  return { platform: 'reply', campaign: lead.n.first_name, fieldLabel: r.topic_label, glossary: (routing || []).map(x => key(x.topic)),\n    actor: r.owner, actorIsPerson: true, people: [...new Set((routing || []).map(x => x.owner))],\n    numbers: figuresIn(lead.shown_text), date: '', reason: false };\n}\nfunction checkReply(text, facts, runChecks) {\n  const checks = runChecks(text, facts);\n  const failed = Object.keys(checks).filter(k => checks[k]);\n  return { pass: failed.length === 0 && String(text).trim() !== '', failed, status: failed.length ? 'failed: ' + failed.join(', ') : (String(text).trim() ? 'pass' : 'failed: empty'), checks };\n}\nfunction retryText(res) { return Object.entries(res.checks).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join('; '); }\n\nfunction draftAndCheck(lead, drafter, runChecks) {\n  const facts = replyFacts(lead);\n  const attempts = [];\n  let retry = null;\n  for (let a = 1; a <= CONFIG.maxAttempts; a++) {\n    const text = String(drafter(a, retry, facts) || '').trim();\n    const res = checkReply(text, facts, runChecks);\n    attempts.push({ attempt: a, text, status: res.status });\n    if (res.pass) return { reply: text, status: 'pass', attempt: a, attempts, facts, drafted: true };\n    retry = retryText(res) || 'empty';\n  }\n  const last = attempts[attempts.length - 1];\n  return { reply: '', status: last.status, attempt: attempts.length, attempts, facts, drafted: false };\n}\nconst NO_DRAFT = { reply: '', status: 'no draft', attempt: 0, attempts: [], facts: null, drafted: false };\n\n\nfunction approvalCard(lead, d) {\n  const n = lead.n, r = lead.route;\n  const to = r.kind === 'routed' ? r.owner : CONFIG.needsLook;\n  const head = r.kind === 'not_known'\n    ? `New lead for ${to}: ${n.name || 'no name'}${n.phone ? ' (phone ' + n.phone + ')' : ''} asks about ${n.topic || 'no topic'}, but the email is \"${n.email_raw}\": no usable address, nothing can be sent.`\n    : `New lead for ${to}: ${n.name || 'no name'} (${n.email}${n.phone ? ', phone ' + n.phone : ''}) asks about ${n.topic || 'no topic'}, ${lead.route.contact_status || 'unknown'} contact.`;\n  const box = d.reply ? `Draft reply, edit or approve:\\n${d.reply}`\n    : `Reply box empty (${r.person_first ? 'a person sees this first: ' + r.person_first_words.join(', ')\n      : r.kind !== 'routed' ? r.why : d.status === 'no draft' ? 'no draft' : 'the draft failed its checks twice, ' + d.status}).`;\n  return { to, slack: r.slack, message: [head, `Enquiry: ${n.message || 'n/a'}`, box].join('\\n'), reply: d.reply, status: d.status };\n}\n\nfunction simulatedClick(lead, card) {\n  const at = new Date(Date.parse(lead.n.received_at) + CONFIG.approvalMinutes * 60000).toISOString();\n  if (!card.reply) return { approved: false, text: '', approver: null, approved_at: null };\n  return { approved: true, text: card.reply, approver: lead.route.owner, approved_at: at };\n}\n\n\nfunction mailRecord(lead, click) {\n  if (!click.approved || !click.text || !lead.n.email) return null;\n  return { to: lead.n.email, subject: CONFIG.subject, text: click.text };\n}\nfunction activityRecord(lead, click) {\n  if (!click.approved || !click.text || !lead.n.email) return null;\n  return { email: lead.n.email, activity: 'Reply sent: ' + click.text, approved_by: click.approver, date: click.approved_at.slice(0, 10),\n    first_reply_at: click.approved_at };\n}\n\nfunction answerOf(lead, d) {\n  const r = lead.route;\n  if (r.kind === 'not_known') return 'not known';\n  const st = `${r.contact_status} contact`;\n  if (r.kind === 'needs_look') return `${CONFIG.needsLook} · ${st} · no reply drafted`;\n  return `${r.owner} · ${r.tag} · ${st} · ${d.drafted ? 'reply drafted' : 'no reply drafted'}`;\n}\n\nif (typeof module !== 'undefined' && module.exports) {\n  module.exports = { CONFIG, normalise, normEmail, validEmail, findContact, routeRow, route, wantsDraft, crmRecord, leadItem, forModel, figuresIn,\n    promptFacts, renderPrompt, replyFacts, checkReply, retryText, draftAndCheck, NO_DRAFT, approvalCard, simulatedClick, mailRecord, activityRecord, answerOf, firstOf, key };\n}\n\nreturn $input.all().map(item => { const j = item.json; const click = simulatedClick(j, j.card); return { json: Object.assign({}, j, { click, data: { approved: click.approved } }) }; });\n"
+      }
+    },
+    {
+      "id": "nlw-28",
+      "name": "Approved with a reply?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4080,
+        500
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "nlw-approved-with-a-reply-",
+              "leftValue": "={{ $json.data.approved }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "nlw-29",
+      "name": "Mail and activity records (send_reply, log_activity)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4320,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const module = { exports: {} };\n'use strict';\n\nconst CONFIG = {\n  channel: 'web_form',\n  maxAttempts: 2, // a failing reply is drafted once more, then the owner gets the enquiry with an empty reply box\n  needsLook: 'needs a look',\n  needsLookSlack: '#needs-a-look', // the desk that gets an enquiry with no owner\n  subject: 'Your enquiry to Demo Kitchens',\n  approvalMinutes: 9, // the demo's simulated click comes this long after the enquiry\n};\n\n\nfunction blank(v) { return v === undefined || v === null || String(v).trim() === ''; }\nfunction normEmail(s) { return blank(s) ? null : String(s).trim().toLowerCase(); }\nfunction validEmail(e) { return /^[^\\s@<>()]+@[^\\s@<>()]+\\.[a-z]{2,}$/i.test(e); }\nconst key = s => String(s || '').trim().replace(/\\s+/g, ' ').toLowerCase();\nconst firstOf = name => (blank(name) ? null : String(name).trim().split(/\\s+/)[0]);\n\nfunction normalise(body, nowIso) {\n  const b = body || {};\n  const e = normEmail(b.email);\n  const name = blank(b.name) ? null : String(b.name).trim().replace(/\\s+/g, ' ');\n  return {\n    name,\n    first_name: firstOf(name),\n    email_raw: blank(b.email) ? '' : String(b.email).trim(),\n    email: e && validEmail(e) ? e : null,\n    phone: blank(b.phone) ? null : String(b.phone).trim(),\n    topic: blank(b.topic) ? null : String(b.topic).trim(),\n    message: blank(b.message) ? '' : String(b.message).trim(),\n    received_at: blank(b.received_at) ? nowIso : String(b.received_at).trim(),\n  };\n}\n\n\nfunction findContact(contacts, email) {\n  return (contacts || []).find(c => normEmail(c.email) === email) || null;\n}\nfunction routeRow(routing, topic) {\n  const k = key(topic);\n  return k ? (routing || []).find(r => key(r.topic) === k) || null : null;\n}\n\nfunction route(n, contact, routing, flag, crmAnswered) {\n  const f = flag || { person_first: false, words: [] };\n  const base = { owner: null, owner_first: null, slack: CONFIG.needsLookSlack, tag: null, topic_label: null,\n    person_first: !!f.person_first, person_first_words: f.words || [], missing: [], why: '' };\n  if (!n.email) return Object.assign(base, { kind: 'not_known', contact_status: null, missing: ['email'], why: 'no usable email address' });\n  const status = contact ? 'existing' : 'new';\n  if (crmAnswered === false) return Object.assign(base, { kind: 'needs_look', contact_status: null, why: 'no answer from the CRM' });\n  if (!Array.isArray(routing)) return Object.assign(base, { kind: 'needs_look', contact_status: status, why: 'no answer from the routing table' });\n  const row = routeRow(routing, n.topic);\n  if (!row) return Object.assign(base, { kind: 'needs_look', contact_status: status, why: n.topic ? `no row for \"${n.topic}\" in the routing table` : 'no topic' });\n  return Object.assign(base, { kind: 'routed', contact_status: status, owner: row.owner, owner_first: firstOf(row.owner), slack: row.slack || CONFIG.needsLookSlack,\n    tag: row.tag, topic_label: key(row.topic) });\n}\n\nfunction wantsDraft(n, r) { return r.kind === 'routed' && !r.person_first && !!n.first_name; }\n\nconst union = (a, b) => [...new Set([...(a || []), ...(b || [])])];\nfunction slug(email) { return 'L-' + email.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }\n\nfunction crmRecord(n, r, contact) {\n  if (r.kind === 'not_known' || r.contact_status === null) return null;\n  const tags = r.tag ? [r.tag] : [];\n  const owner = r.owner_first || (contact && contact.owner) || null;\n  if (contact) {\n    return Object.assign({}, contact, { name: n.name || contact.name, phone: n.phone || contact.phone, tags: union(contact.tags, tags), owner,\n      created_at: n.received_at, first_reply_at: null });\n  }\n  return { lead_id: slug(n.email), email: n.email, name: n.name, phone: n.phone, tags, owner, channel: CONFIG.channel, created_at: n.received_at, first_reply_at: null };\n}\n\nfunction leadItem(item, contacts, routing, flag, nowIso) {\n  const n = normalise(item.body, nowIso);\n  const crmAnswered = Array.isArray(contacts);\n  const contact = n.email && crmAnswered ? findContact(contacts, n.email) : null;\n  const r = route(n, contact, routing, flag, crmAnswered);\n  return { id: item.id || item.case_id || null, n, route: r, record: crmRecord(n, r, contact),\n    routing: Array.isArray(routing) ? routing : null, draft_needed: wantsDraft(n, r), attempt: 1 };\n}\n\n\nfunction forModel(lead, shown, removed) {\n  const n = Object.assign({}, lead.n, { message: shown });\n  return Object.assign({}, lead, { n, shown_text: shown, numbers_removed: removed.length, removed_kinds: removed.map(x => x.kind) });\n}\n\n\nfunction figuresIn(text) { return [...String(text || '').matchAll(/\\d+(?:[.,]\\d+)*/g)].map(m => m[0]); }\n\nfunction promptFacts(lead) {\n  const r = lead.route, routing = lead.routing;\n  const labels = (routing || []).map(x => key(x.topic));\n  return { name: lead.n.first_name, owner: r.owner, must_use_word: r.topic_label, must_not_use_words: labels.filter(l => l !== r.topic_label),\n    must_not_name: [...new Set((routing || []).map(x => x.owner))].filter(o => o !== r.owner), enquiry: lead.shown_text };\n}\nfunction renderPrompt(body, facts, retry) {\n  const r = retry ? `Your previous sentence for these facts failed this check: ${retry}. Write it again so that it passes.` : '';\n  return String(body).replace('{{examples}}', '').replace('{{facts}}', JSON.stringify(facts, null, 2)).replace('{{retry}}', r).replace(/\\n{3,}/g, '\\n\\n').trim() + '\\n';\n}\n\n\nfunction replyFacts(lead) {\n  const r = lead.route, routing = lead.routing;\n  return { platform: 'reply', campaign: lead.n.first_name, fieldLabel: r.topic_label, glossary: (routing || []).map(x => key(x.topic)),\n    actor: r.owner, actorIsPerson: true, people: [...new Set((routing || []).map(x => x.owner))],\n    numbers: figuresIn(lead.shown_text), date: '', reason: false };\n}\nfunction checkReply(text, facts, runChecks) {\n  const checks = runChecks(text, facts);\n  const failed = Object.keys(checks).filter(k => checks[k]);\n  return { pass: failed.length === 0 && String(text).trim() !== '', failed, status: failed.length ? 'failed: ' + failed.join(', ') : (String(text).trim() ? 'pass' : 'failed: empty'), checks };\n}\nfunction retryText(res) { return Object.entries(res.checks).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join('; '); }\n\nfunction draftAndCheck(lead, drafter, runChecks) {\n  const facts = replyFacts(lead);\n  const attempts = [];\n  let retry = null;\n  for (let a = 1; a <= CONFIG.maxAttempts; a++) {\n    const text = String(drafter(a, retry, facts) || '').trim();\n    const res = checkReply(text, facts, runChecks);\n    attempts.push({ attempt: a, text, status: res.status });\n    if (res.pass) return { reply: text, status: 'pass', attempt: a, attempts, facts, drafted: true };\n    retry = retryText(res) || 'empty';\n  }\n  const last = attempts[attempts.length - 1];\n  return { reply: '', status: last.status, attempt: attempts.length, attempts, facts, drafted: false };\n}\nconst NO_DRAFT = { reply: '', status: 'no draft', attempt: 0, attempts: [], facts: null, drafted: false };\n\n\nfunction approvalCard(lead, d) {\n  const n = lead.n, r = lead.route;\n  const to = r.kind === 'routed' ? r.owner : CONFIG.needsLook;\n  const head = r.kind === 'not_known'\n    ? `New lead for ${to}: ${n.name || 'no name'}${n.phone ? ' (phone ' + n.phone + ')' : ''} asks about ${n.topic || 'no topic'}, but the email is \"${n.email_raw}\": no usable address, nothing can be sent.`\n    : `New lead for ${to}: ${n.name || 'no name'} (${n.email}${n.phone ? ', phone ' + n.phone : ''}) asks about ${n.topic || 'no topic'}, ${lead.route.contact_status || 'unknown'} contact.`;\n  const box = d.reply ? `Draft reply, edit or approve:\\n${d.reply}`\n    : `Reply box empty (${r.person_first ? 'a person sees this first: ' + r.person_first_words.join(', ')\n      : r.kind !== 'routed' ? r.why : d.status === 'no draft' ? 'no draft' : 'the draft failed its checks twice, ' + d.status}).`;\n  return { to, slack: r.slack, message: [head, `Enquiry: ${n.message || 'n/a'}`, box].join('\\n'), reply: d.reply, status: d.status };\n}\n\nfunction simulatedClick(lead, card) {\n  const at = new Date(Date.parse(lead.n.received_at) + CONFIG.approvalMinutes * 60000).toISOString();\n  if (!card.reply) return { approved: false, text: '', approver: null, approved_at: null };\n  return { approved: true, text: card.reply, approver: lead.route.owner, approved_at: at };\n}\n\n\nfunction mailRecord(lead, click) {\n  if (!click.approved || !click.text || !lead.n.email) return null;\n  return { to: lead.n.email, subject: CONFIG.subject, text: click.text };\n}\nfunction activityRecord(lead, click) {\n  if (!click.approved || !click.text || !lead.n.email) return null;\n  return { email: lead.n.email, activity: 'Reply sent: ' + click.text, approved_by: click.approver, date: click.approved_at.slice(0, 10),\n    first_reply_at: click.approved_at };\n}\n\nfunction answerOf(lead, d) {\n  const r = lead.route;\n  if (r.kind === 'not_known') return 'not known';\n  const st = `${r.contact_status} contact`;\n  if (r.kind === 'needs_look') return `${CONFIG.needsLook} · ${st} · no reply drafted`;\n  return `${r.owner} · ${r.tag} · ${st} · ${d.drafted ? 'reply drafted' : 'no reply drafted'}`;\n}\n\nif (typeof module !== 'undefined' && module.exports) {\n  module.exports = { CONFIG, normalise, normEmail, validEmail, findContact, routeRow, route, wantsDraft, crmRecord, leadItem, forModel, figuresIn,\n    promptFacts, renderPrompt, replyFacts, checkReply, retryText, draftAndCheck, NO_DRAFT, approvalCard, simulatedClick, mailRecord, activityRecord, answerOf, firstOf, key };\n}\n\nreturn $input.all().map(item => { const j = item.json; return { json: Object.assign({}, j, { mail: mailRecord(j, j.click), activity: activityRecord(j, j.click) }) }; });\n"
+      },
+      "notes": "steps send_reply and log_activity are built from this one record, after the click only."
+    },
+    {
+      "id": "nlw-30",
+      "name": "Send the reply (send_reply, real)",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        4560,
+        300
+      ],
+      "parameters": {
+        "fromEmail": "enquiries@demo-kitchens.example.com",
+        "toEmail": "={{ $json.mail.to }}",
+        "subject": "={{ $json.mail.subject }}",
+        "emailFormat": "text",
+        "text": "={{ $json.mail.text }}",
+        "options": {}
+      },
+      "disabled": true,
+      "notes": "step send_reply: the approved reply to the enquirer, by mail. Real run: enable, disable the dummy beside it."
+    },
+    {
+      "id": "nlw-31",
+      "name": "Sent mail record (send_reply, dummy)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4800,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// Example only: invented data, nothing is read from or written to a real system. Real run: disable this node and enable the real node beside it.\nreturn $input.all().map(item => { const j = item.json; return { json: { id: j.id, sent_mail: j.mail, activity: j.activity } }; });\n"
+      }
+    },
+    {
+      "id": "nlw-32",
+      "name": "CRM: log activity (log_activity, real)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        5040,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://CRM_HOST/api/contacts/activities",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ email: $('Mail and activity records (send_reply, log_activity)').item.json.activity.email, activity: $('Mail and activity records (send_reply, log_activity)').item.json.activity.activity, approved_by: $('Mail and activity records (send_reply, log_activity)').item.json.activity.approved_by, date: $('Mail and activity records (send_reply, log_activity)').item.json.activity.date, first_reply_at: $('Mail and activity records (send_reply, log_activity)').item.json.activity.first_reply_at }) }}",
+        "options": {}
+      },
+      "disabled": true,
+      "notes": "step log_activity: the sent reply as an activity on the CRM contact (email, activity, approved_by, date), and first_reply_at, so the waiting clock of an alert for unanswered leads stops. Real run: set CRM_HOST, enable, disable the dummy. It reads the records node by name because the mail node's output replaces the item."
+    },
+    {
+      "id": "nlw-33",
+      "name": "CRM activity record (log_activity, dummy)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5280,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// Example only: invented data, nothing is read from or written to a real system. Real run: disable this node and enable the real node beside it.\nreturn $input.all().map(item => { const j = item.json; return { json: { id: j.id, logged_activity: j.activity } }; });\n"
+      }
+    },
+    {
+      "id": "nlw-34",
+      "name": "Nothing sent, no activity",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4320,
+        700
+      ],
+      "parameters": {
+        "jsCode": "return $input.all().map(item => { const j = item.json; return { json: { id: j.id, outcome: 'nothing sent, no activity' } }; });\n"
+      }
+    }
+  ],
+  "connections": {
+    "Enquiry arrives (read_enquiry, real)": {
+      "main": [
+        [
+          {
+            "node": "Read fixture: enquiries (read_enquiry, dummy)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "CRM: find contact by email (read_contact, real)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Routing table (read_routing, real)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run by hand": {
+      "main": [
+        [
+          {
+            "node": "Read fixture: enquiries (read_enquiry, dummy)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "CRM: find contact by email (read_contact, real)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Routing table (read_routing, real)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read fixture: enquiries (read_enquiry, dummy)": {
+      "main": [
+        [
+          {
+            "node": "Enquiry, contact and routing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CRM: find contact by email (read_contact, real)": {
+      "main": [
+        [
+          {
+            "node": "Read fixture: CRM contacts (read_contact, dummy)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read fixture: CRM contacts (read_contact, dummy)": {
+      "main": [
+        [
+          {
+            "node": "Enquiry, contact and routing",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Routing table (read_routing, real)": {
+      "main": [
+        [
+          {
+            "node": "Read fixture: routing table (read_routing, dummy)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read fixture: routing table (read_routing, dummy)": {
+      "main": [
+        [
+          {
+            "node": "Enquiry, contact and routing",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Enquiry, contact and routing": {
+      "main": [
+        [
+          {
+            "node": "Route: owner and tags (route)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route: owner and tags (route)": {
+      "main": [
+        [
+          {
+            "node": "A contact to write?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Numbers out of the text (remove_numbers)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "A contact to write?": {
+      "main": [
+        [
+          {
+            "node": "CRM: upsert contact (write_crm, real)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "CRM: upsert contact (write_crm, real)": {
+      "main": [
+        [
+          {
+            "node": "CRM upsert record (write_crm, dummy)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Numbers out of the text (remove_numbers)": {
+      "main": [
+        [
+          {
+            "node": "Draft a reply?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Draft a reply?": {
+      "main": [
+        [
+          {
+            "node": "Prompt (draft_reply)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No draft: the owner sees it first",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prompt (draft_reply)": {
+      "main": [
+        [
+          {
+            "node": "Draft (draft_reply, real model step)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Draft (draft_reply, real model step)": {
+      "main": [
+        [
+          {
+            "node": "Draft (draft_reply, dummy)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Draft (draft_reply, dummy)": {
+      "main": [
+        [
+          {
+            "node": "Check the reply (check_reply)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check the reply (check_reply)": {
+      "main": [
+        [
+          {
+            "node": "All checks pass?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "All checks pass?": {
+      "main": [
+        [
+          {
+            "node": "Approval request text (approve_reply)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Second try?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Second try?": {
+      "main": [
+        [
+          {
+            "node": "Regenerate once",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Empty reply box",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Regenerate once": {
+      "main": [
+        [
+          {
+            "node": "Prompt (draft_reply)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Empty reply box": {
+      "main": [
+        [
+          {
+            "node": "Approval request text (approve_reply)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "No draft: the owner sees it first": {
+      "main": [
+        [
+          {
+            "node": "Approval request text (approve_reply)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approval request text (approve_reply)": {
+      "main": [
+        [
+          {
+            "node": "The owner approves the reply (approve_reply)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "The owner approves the reply (approve_reply)": {
+      "main": [
+        [
+          {
+            "node": "Simulated click (dummy)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simulated click (dummy)": {
+      "main": [
+        [
+          {
+            "node": "Approved with a reply?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approved with a reply?": {
+      "main": [
+        [
+          {
+            "node": "Mail and activity records (send_reply, log_activity)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Nothing sent, no activity",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mail and activity records (send_reply, log_activity)": {
+      "main": [
+        [
+          {
+            "node": "Send the reply (send_reply, real)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send the reply (send_reply, real)": {
+      "main": [
+        [
+          {
+            "node": "Sent mail record (send_reply, dummy)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sent mail record (send_reply, dummy)": {
+      "main": [
+        [
+          {
+            "node": "CRM: log activity (log_activity, real)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CRM: log activity (log_activity, real)": {
+      "main": [
+        [
+          {
+            "node": "CRM activity record (log_activity, dummy)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Lisbon"
+  },
+  "pinData": {},
+  "tags": []
+}

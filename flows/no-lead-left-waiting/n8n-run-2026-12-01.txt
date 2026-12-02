@@ -1,0 +1,117 @@
+# n8n run of workflow.json, the file in this folder, on 2026-12-01.
+# file sha256 7b710dd9484a993b3d2d9c0502367027cafa814d95bf7b0a31919c4b538d2b29
+# One throwaway Docker container per n8n version, with no network, a new user folder and n8n's default settings
+# (diagnostics and version notifications switched off):
+#   docker run --rm --network none -v <folder with the file>:/work:ro -w /tmp -e N8N_USER_FOLDER=/tmp/n8n-user -e N8N_DIAGNOSTICS_ENABLED=false -e N8N_VERSION_NOTIFICATIONS_ENABLED=false --entrypoint sh <image> -c 'n8n --version && n8n import:workflow --input=/work/workflow.json && n8n execute --id demoNoLeadLeftWaiting --rawOutput'
+# The file was imported from the command line (n8n import:workflow) and run from its Manual Trigger (n8n execute).
+# The editor's Import from File menu and its Execute workflow button were not used.
+# Per version below: the image, docker's exit status, the version n8n reports, n8n's status line, and the items out
+# of every node (one number per output; IF: true/false; several runs of a node joined by +).
+
+== n8n 2.47.7 (n8nio/n8n@sha256:b4b90747b81fcda7e76550c0d3aa7f0f64917a1e9573cff40d6834eaf2e0f8ea) docker exit 0, n8n --version says 2.47.7
+status: success   finished: true   mode: cli   last node: Nothing sent, no activity
+
+items out per node (one number per output; IF: true/false):
+  Run by hand                            1
+  Read fixture: enquiries (read_enquiry, dummy) 24
+  CRM: find contact by email (read_contact, real) 1
+  Read fixture: CRM contacts (read_contact, dummy) 1
+  Routing table (read_routing, real)     1
+  Read fixture: routing table (read_routing, dummy) 1
+  Enquiry, contact and routing           26
+  Route: owner and tags (route)          24
+  A contact to write?                    22/2
+  CRM: upsert contact (write_crm, real)  22
+  CRM upsert record (write_crm, dummy)   22
+  Numbers out of the text (remove_numbers) 24
+  Draft a reply?                         17/7
+  Prompt (draft_reply)                   17 + 2
+  Draft (draft_reply, real model step)   17 + 2
+  Draft (draft_reply, dummy)             17 + 2
+  Check the reply (check_reply)          17 + 2
+  All checks pass?                       15/2 + 2/0
+  Approval request text (approve_reply)  15 + 2 + 7
+  The owner approves the reply (approve_reply) 15 + 2 + 7
+  Simulated click (dummy)                15 + 2 + 7
+  Approved with a reply?                 15/0 + 2/0 + 0/7
+  Mail and activity records (send_reply, log_activity) 15 + 2
+  Send the reply (send_reply, real)      15 + 2
+  Sent mail record (send_reply, dummy)   15 + 2
+  CRM: log activity (log_activity, real) 15 + 2
+  CRM activity record (log_activity, dummy) 15 + 2
+  Second try?                            2/0
+  Regenerate once                        2
+  No draft: the owner sees it first      7
+  Nothing sent, no activity              7
+
+== n8n 2.49.7 (n8nio/n8n@sha256:17a3e5a8c5e2a7440cc757f5392d57b50eefdfd46eac4532a7dea9bf2735d9ae) docker exit 0, n8n --version says 2.49.7
+status: success   finished: true   mode: cli   last node: Nothing sent, no activity
+
+items out per node (one number per output; IF: true/false):
+  Run by hand                            1
+  Read fixture: enquiries (read_enquiry, dummy) 24
+  CRM: find contact by email (read_contact, real) 1
+  Read fixture: CRM contacts (read_contact, dummy) 1
+  Routing table (read_routing, real)     1
+  Read fixture: routing table (read_routing, dummy) 1
+  Enquiry, contact and routing           26
+  Route: owner and tags (route)          24
+  A contact to write?                    22/2
+  CRM: upsert contact (write_crm, real)  22
+  CRM upsert record (write_crm, dummy)   22
+  Numbers out of the text (remove_numbers) 24
+  Draft a reply?                         17/7
+  Prompt (draft_reply)                   17 + 2
+  Draft (draft_reply, real model step)   17 + 2
+  Draft (draft_reply, dummy)             17 + 2
+  Check the reply (check_reply)          17 + 2
+  All checks pass?                       15/2 + 2/0
+  Approval request text (approve_reply)  15 + 2 + 7
+  The owner approves the reply (approve_reply) 15 + 2 + 7
+  Simulated click (dummy)                15 + 2 + 7
+  Approved with a reply?                 15/0 + 2/0 + 0/7
+  Mail and activity records (send_reply, log_activity) 15 + 2
+  Send the reply (send_reply, real)      15 + 2
+  Sent mail record (send_reply, dummy)   15 + 2
+  CRM: log activity (log_activity, real) 15 + 2
+  CRM activity record (log_activity, dummy) 15 + 2
+  Second try?                            2/0
+  Regenerate once                        2
+  No draft: the owner sees it first      7
+  Nothing sent, no activity              7
+
+== n8n 3.4.1 (n8nio/n8n@sha256:95f4fabd308669b35761ccf5b0d0a63526da06135e7e44d19d14694dbfd340be) docker exit 0, n8n --version says 3.4.1
+status: success   finished: true   mode: cli   last node: Nothing sent, no activity
+
+items out per node (one number per output; IF: true/false):
+  Run by hand                            1
+  Read fixture: enquiries (read_enquiry, dummy) 24
+  CRM: find contact by email (read_contact, real) 1
+  Read fixture: CRM contacts (read_contact, dummy) 1
+  Routing table (read_routing, real)     1
+  Read fixture: routing table (read_routing, dummy) 1
+  Enquiry, contact and routing           26
+  Route: owner and tags (route)          24
+  A contact to write?                    22/2
+  CRM: upsert contact (write_crm, real)  22
+  CRM upsert record (write_crm, dummy)   22
+  Numbers out of the text (remove_numbers) 24
+  Draft a reply?                         17/7
+  Prompt (draft_reply)                   17 + 2
+  Draft (draft_reply, real model step)   17 + 2
+  Draft (draft_reply, dummy)             17 + 2
+  Check the reply (check_reply)          17 + 2
+  All checks pass?                       15/2 + 2/0
+  Approval request text (approve_reply)  15 + 2 + 7
+  The owner approves the reply (approve_reply) 15 + 2 + 7
+  Simulated click (dummy)                15 + 2 + 7
+  Approved with a reply?                 15/0 + 2/0 + 0/7
+  Mail and activity records (send_reply, log_activity) 15 + 2
+  Send the reply (send_reply, real)      15 + 2
+  Sent mail record (send_reply, dummy)   15 + 2
+  CRM: log activity (log_activity, real) 15 + 2
+  CRM activity record (log_activity, dummy) 15 + 2
+  Second try?                            2/0
+  Regenerate once                        2
+  No draft: the owner sees it first      7
+  Nothing sent, no activity              7

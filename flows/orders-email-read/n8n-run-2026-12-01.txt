@@ -1,0 +1,69 @@
+# n8n run of workflow.json, the file in this folder, on 2026-12-01.
+# file sha256 ac8045e41ef5dfdc12c71154b8c530a88ab51b2d6abd011a7eab697296933f46
+# One throwaway Docker container per n8n version, with no network, a new user folder and n8n's default settings
+# (diagnostics and version notifications switched off):
+#   docker run --rm --network none -v <folder with the file>:/work:ro -w /tmp -e N8N_USER_FOLDER=/tmp/n8n-user -e N8N_DIAGNOSTICS_ENABLED=false -e N8N_VERSION_NOTIFICATIONS_ENABLED=false --entrypoint sh <image> -c 'n8n --version && n8n import:workflow --input=/work/workflow.json && n8n execute --id demoOrdersEmailRead --rawOutput'
+# The file was imported from the command line (n8n import:workflow) and run from its Manual Trigger (n8n execute).
+# The editor's Import from File menu and its Execute workflow button were not used.
+# Per version below: the image, docker's exit status, the version n8n reports, n8n's status line, and the items out
+# of every node (one number per output; IF: true/false; several runs of a node joined by +).
+
+== n8n 2.47.7 (n8nio/n8n@sha256:b4b90747b81fcda7e76550c0d3aa7f0f64917a1e9573cff40d6834eaf2e0f8ea) docker exit 0, n8n --version says 2.47.7
+status: success   finished: true   mode: cli   last node: Review table rows (write_review, dummy)
+
+items out per node (one number per output; IF: true/false):
+  Run by hand                            1
+  Read fixture: order emails (read_email, dummy) 6
+  Numbers out of the text (remove_numbers) 6
+  Claude copies the fields (read_fields, real model step) 6
+  Claude copies the fields (read_fields, dummy) 6
+  Check the words (check_words)          6
+  Fixed forms (normalise)                6
+  Check the review line (check_line)     6
+  Complaint words (person_first)         6
+  Approval text (approve_fields)         6
+  Sales owner approves (approve_fields)  6
+  Simulated click (approve_fields, dummy) 6
+  Review rows (write_review)             7
+  Review table: add rows (write_review, real) 7
+  Review table rows (write_review, dummy) 7
+
+== n8n 2.49.7 (n8nio/n8n@sha256:17a3e5a8c5e2a7440cc757f5392d57b50eefdfd46eac4532a7dea9bf2735d9ae) docker exit 0, n8n --version says 2.49.7
+status: success   finished: true   mode: cli   last node: Review table rows (write_review, dummy)
+
+items out per node (one number per output; IF: true/false):
+  Run by hand                            1
+  Read fixture: order emails (read_email, dummy) 6
+  Numbers out of the text (remove_numbers) 6
+  Claude copies the fields (read_fields, real model step) 6
+  Claude copies the fields (read_fields, dummy) 6
+  Check the words (check_words)          6
+  Fixed forms (normalise)                6
+  Check the review line (check_line)     6
+  Complaint words (person_first)         6
+  Approval text (approve_fields)         6
+  Sales owner approves (approve_fields)  6
+  Simulated click (approve_fields, dummy) 6
+  Review rows (write_review)             7
+  Review table: add rows (write_review, real) 7
+  Review table rows (write_review, dummy) 7
+
+== n8n 3.4.1 (n8nio/n8n@sha256:95f4fabd308669b35761ccf5b0d0a63526da06135e7e44d19d14694dbfd340be) docker exit 0, n8n --version says 3.4.1
+status: success   finished: true   mode: cli   last node: Review table rows (write_review, dummy)
+
+items out per node (one number per output; IF: true/false):
+  Run by hand                            1
+  Read fixture: order emails (read_email, dummy) 6
+  Numbers out of the text (remove_numbers) 6
+  Claude copies the fields (read_fields, real model step) 6
+  Claude copies the fields (read_fields, dummy) 6
+  Check the words (check_words)          6
+  Fixed forms (normalise)                6
+  Check the review line (check_line)     6
+  Complaint words (person_first)         6
+  Approval text (approve_fields)         6
+  Sales owner approves (approve_fields)  6
+  Simulated click (approve_fields, dummy) 6
+  Review rows (write_review)             7
+  Review table: add rows (write_review, real) 7
+  Review table rows (write_review, dummy) 7

@@ -1,0 +1,309 @@
+{
+  "flow": [
+    {
+      "id": 1,
+      "mapper": {},
+      "module": "scenario-service:StartSubscenario",
+      "version": 2,
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Start: message and facts"
+        }
+      },
+      "parameters": {}
+    },
+    {
+      "id": 2,
+      "mapper": {
+        "scope": "roundtrip",
+        "variables": [
+          {
+            "name": "message",
+            "value": "{{1.message}}"
+          },
+          {
+            "name": "facts_numbers",
+            "value": "{{1.facts_numbers}}"
+          },
+          {
+            "name": "must_mention",
+            "value": "{{1.must_mention}}"
+          },
+          {
+            "name": "must_not_mention",
+            "value": "{{1.must_not_mention}}"
+          },
+          {
+            "name": "facts_give_reason",
+            "value": "{{1.facts_give_reason}}"
+          },
+          {
+            "name": "p_thousands",
+            "value": "/(\\d)[.,](\\d{3})(?!\\d)/g"
+          },
+          {
+            "name": "r_12",
+            "value": "$1$2"
+          },
+          {
+            "name": "p_decimal_comma",
+            "value": "/(\\d),(\\d)/g"
+          },
+          {
+            "name": "r_1dot2",
+            "value": "$1.$2"
+          },
+          {
+            "name": "p_zeros",
+            "value": "/(\\d)\\.0+(?!\\d)/g"
+          },
+          {
+            "name": "r_1",
+            "value": "$1"
+          },
+          {
+            "name": "p_trailing_zeros",
+            "value": "/(\\.\\d*?[1-9])0+(?!\\d)/g"
+          },
+          {
+            "name": "p_sign",
+            "value": "/(^|␟)[-−]/g"
+          },
+          {
+            "name": "p_leading_zeros",
+            "value": "/(^|␟)0+(?=\\d)/g"
+          },
+          {
+            "name": "p_no_digit",
+            "value": "/(^|␟)[^␟\\d]*(?=␟|$)/g"
+          },
+          {
+            "name": "p_list_ends",
+            "value": "/^␟+|␟+$/g"
+          },
+          {
+            "name": "p_regex_chars",
+            "value": "/([.*+?^${}()|[\\]\\\\])/g"
+          },
+          {
+            "name": "r_escape",
+            "value": "\\$1"
+          },
+          {
+            "name": "p_sep",
+            "value": "/␟/g"
+          },
+          {
+            "name": "r_or",
+            "value": "|"
+          },
+          {
+            "name": "allowed_before",
+            "value": "/(^|[^\\d.])0*(?:"
+          },
+          {
+            "name": "allowed_after",
+            "value": ")(?![\\d])/g"
+          },
+          {
+            "name": "r_1space",
+            "value": "$1 "
+          },
+          {
+            "name": "p_full_stop",
+            "value": "/(\\d)\\.(?!\\d)/g"
+          },
+          {
+            "name": "p_figure_or_char",
+            "value": "/(\\d+(?:\\.\\d+)?)|[\\s\\S]/g"
+          },
+          {
+            "name": "p_spaces",
+            "value": "/\\s+/g"
+          },
+          {
+            "name": "p_named",
+            "value": "/␟([^␟␞]+)(?=␟)(?=[^␞]*␞(?:[\\s\\S]*[^A-Za-zÀ-ÖØ-öø-ÿ])?\\1(?![A-Za-zÀ-ÖØ-öø-ÿ]))/i"
+          },
+          {
+            "name": "p_not_named",
+            "value": "/␟([^␟␞]+)(?=␟)(?![^␞]*␞(?:[\\s\\S]*[^A-Za-zÀ-ÖØ-öø-ÿ])?\\1(?![A-Za-zÀ-ÖØ-öø-ÿ]))/i"
+          },
+          {
+            "name": "p_message_part",
+            "value": "/␞[\\s\\S]*$/g"
+          },
+          {
+            "name": "p_name_sep",
+            "value": "/␟/g"
+          },
+          {
+            "name": "p_digit_sep",
+            "value": "/\\d[.,]\\d/g"
+          },
+          {
+            "name": "p_terminator",
+            "value": "/[.!?](?=\\s|$)/g"
+          },
+          {
+            "name": "p_symbol_token",
+            "value": "/(^|\\s)[^A-Za-z0-9À-ÖØ-öø-ÿ€%\\s]+(?=\\s|$)/g"
+          },
+          {
+            "name": "p_word",
+            "value": "/\\S+/g"
+          },
+          {
+            "name": "p_reason",
+            "value": "/^(?:[\\s\\S]*?(^|[^A-Za-zÀ-ÖØ-öø-ÿ])(because|since|as a result|due to|owing to|therefore|thus|hence|so that|consequently|which is why|in order to|thanks to|on account of)(?![A-Za-zÀ-ÖØ-öø-ÿ])[\\s\\S]*|[\\s\\S]*)$/i"
+          },
+          {
+            "name": "p_judgement",
+            "value": "/^(?:[\\s\\S]*?(^|[^A-Za-zÀ-ÖØ-öø-ÿ])(good|bad|worrying|too high|too low|too tight|too loose|better|worse|fine|wise|unwise|unfortunately|fortunately|notable|risk|risky|dangerous|nice|disappointing|strong|weak|wrong|justified|unjustified|a pity)[A-Za-zÀ-ÖØ-öø-ÿ]{0,3}(?![A-Za-zÀ-ÖØ-öø-ÿ])[\\s\\S]*|[\\s\\S]*)$/i"
+          },
+          {
+            "name": "r_2",
+            "value": "$2"
+          }
+        ]
+      },
+      "module": "util:SetVariables",
+      "version": 1,
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0,
+          "name": "Settings"
+        }
+      },
+      "parameters": {}
+    },
+    {
+      "id": 3,
+      "mapper": {
+        "scope": "roundtrip",
+        "variables": [
+          {
+            "name": "number_text",
+            "value": "{{replace(replace(replace(replace(replace(2.message; 2.p_thousands; 2.r_12); 2.p_thousands; 2.r_12); 2.p_decimal_comma; 2.r_1dot2); 2.p_zeros; 2.r_1); 2.p_trailing_zeros; 2.r_1)}}"
+          },
+          {
+            "name": "allowed_pattern",
+            "value": "{{2.allowed_before}}{{ifempty(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(join(2.facts_numbers; \"␟\"); 2.p_thousands; 2.r_12); 2.p_thousands; 2.r_12); 2.p_decimal_comma; 2.r_1dot2); 2.p_zeros; 2.r_1); 2.p_trailing_zeros; 2.r_1); 2.p_sign; 2.r_1); 2.p_leading_zeros; 2.r_1); 2.p_no_digit; \"\"); 2.p_list_ends; \"\"); 2.p_regex_chars; 2.r_escape); 2.p_sep; 2.r_or); \"x^\")}}{{2.allowed_after}}"
+          },
+          {
+            "name": "names_to_find",
+            "value": "␟{{join(2.must_mention; \"␟\")}}␟␞{{2.message}}"
+          },
+          {
+            "name": "names_to_avoid",
+            "value": "␟{{join(2.must_not_mention; \"␟\")}}␟␞{{2.message}}"
+          },
+          {
+            "name": "terminators",
+            "value": "{{length(replace(2.message; 2.p_digit_sep; \"0\")) - length(replace(replace(2.message; 2.p_digit_sep; \"0\"); 2.p_terminator; \"\"))}}"
+          },
+          {
+            "name": "words",
+            "value": "{{length(replace(replace(trim(replace(2.message; 2.p_symbol_token; \" \")); 2.p_word; \"w\"); 2.p_spaces; \"\"))}}"
+          },
+          {
+            "name": "reason_word",
+            "value": "{{if(2.facts_give_reason; \"\"; replace(2.message; 2.p_reason; 2.r_2))}}"
+          },
+          {
+            "name": "judgement_word",
+            "value": "{{replace(2.message; 2.p_judgement; 2.r_2)}}"
+          }
+        ]
+      },
+      "module": "util:SetVariables",
+      "version": 1,
+      "metadata": {
+        "designer": {
+          "x": 600,
+          "y": 0,
+          "name": "Derived"
+        }
+      },
+      "parameters": {}
+    },
+    {
+      "id": 4,
+      "mapper": {
+        "scope": "roundtrip",
+        "variables": [
+          {
+            "name": "figures_left",
+            "value": "{{replace(trim(replace(replace(replace(3.number_text; 3.allowed_pattern; 2.r_1space); 2.p_full_stop; 2.r_1); 2.p_figure_or_char; 2.r_1space)); 2.p_spaces; \", \")}}"
+          },
+          {
+            "name": "not_named",
+            "value": "{{replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(3.names_to_find; 2.p_named; \"\"); 2.p_named; \"\"); 2.p_named; \"\"); 2.p_named; \"\"); 2.p_named; \"\"); 2.p_named; \"\"); 2.p_named; \"\"); 2.p_named; \"\"); 2.p_named; \"\"); 2.p_named; \"\"); 2.p_named; \"\"); 2.p_named; \"\"); 2.p_message_part; \"\"); 2.p_list_ends; \"\"); 2.p_name_sep; \", \")}}"
+          },
+          {
+            "name": "named_extra",
+            "value": "{{replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(3.names_to_avoid; 2.p_not_named; \"\"); 2.p_not_named; \"\"); 2.p_not_named; \"\"); 2.p_not_named; \"\"); 2.p_not_named; \"\"); 2.p_not_named; \"\"); 2.p_not_named; \"\"); 2.p_not_named; \"\"); 2.p_not_named; \"\"); 2.p_not_named; \"\"); 2.p_not_named; \"\"); 2.p_not_named; \"\"); 2.p_message_part; \"\"); 2.p_list_ends; \"\"); 2.p_name_sep; \", \")}}"
+          },
+          {
+            "name": "word_count",
+            "value": "{{if(3.words = 0; 1; 3.words)}}"
+          }
+        ]
+      },
+      "module": "util:SetVariables",
+      "version": 1,
+      "metadata": {
+        "designer": {
+          "x": 900,
+          "y": 0,
+          "name": "Checks"
+        }
+      },
+      "parameters": {}
+    },
+    {
+      "id": 5,
+      "mapper": {
+        "pass": "{{if(length(4.figures_left) > 0 | length(4.not_named) > 0 | length(4.named_extra) > 0 | 3.terminators != 1 | (4.word_count < 12 | 4.word_count > 40) | length(3.reason_word) > 0 | length(3.judgement_word) > 0; false; true)}}",
+        "names": "{{if(length(4.not_named) > 0; \"not named: \"; if(length(4.named_extra) > 0; \"named but not in the facts: \"; \"\"))}}{{if(length(4.not_named) > 0; 4.not_named; 4.named_extra)}}",
+        "length": "{{if(3.terminators != 1; 3.terminators; if((4.word_count < 12 | 4.word_count > 40); 4.word_count; \"\"))}}{{if(3.terminators != 1; \" sentence terminators, need 1\"; if((4.word_count < 12 | 4.word_count > 40); \" words, need 12–40\"; \"\"))}}",
+        "numbers": "{{if(length(4.figures_left) > 0; \"figure not in facts: \"; \"\")}}{{4.figures_left}}",
+        "reasons": "{{if(length(3.reason_word) > 0; \"reason word: \"; \"\")}}{{3.reason_word}}",
+        "judgement": "{{if(length(3.judgement_word) > 0; \"judgement word: \"; \"\")}}{{3.judgement_word}}",
+        "facts_line": "Facts: figures {{ifempty(join(2.facts_numbers; \", \"); \"none\")}}; names {{ifempty(join(2.must_mention; \", \"); \"none\")}}."
+      },
+      "module": "scenario-service:ReturnData",
+      "version": 2,
+      "metadata": {
+        "designer": {
+          "x": 1200,
+          "y": 0,
+          "name": "Return: pass, why, facts line"
+        }
+      },
+      "parameters": {}
+    }
+  ],
+  "name": "Check an AI message against its facts (light)",
+  "metadata": {
+    "instant": false,
+    "version": 1,
+    "designer": {
+      "orphans": []
+    },
+    "scenario": {
+      "dlq": false,
+      "dataloss": false,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "roundtrips": 1,
+      "sequential": false,
+      "confidential": false,
+      "freshVariables": false,
+      "autoCommitTriggerLast": true
+    }
+  }
+}

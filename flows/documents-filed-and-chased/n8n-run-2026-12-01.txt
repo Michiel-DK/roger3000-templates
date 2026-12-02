@@ -1,0 +1,126 @@
+# n8n run of workflow.json, the file in this folder, on 2026-12-01.
+# file sha256 96e6955577c704d8f01150788f99f732e79a2e9c7c2b626a8e8f60844af164a0
+# One throwaway Docker container per n8n version, with no network, a new user folder and n8n's default settings
+# (diagnostics and version notifications switched off):
+#   docker run --rm --network none -v <folder with the file>:/work:ro -w /tmp -e N8N_USER_FOLDER=/tmp/n8n-user -e N8N_DIAGNOSTICS_ENABLED=false -e N8N_VERSION_NOTIFICATIONS_ENABLED=false --entrypoint sh <image> -c 'n8n --version && n8n import:workflow --input=/work/workflow.json && n8n execute --id demoDocumentsFiledAndChased --rawOutput'
+# The file was imported from the command line (n8n import:workflow) and run from its Manual Trigger (n8n execute).
+# The editor's Import from File menu and its Execute workflow button were not used.
+# Per version below: the image, docker's exit status, the version n8n reports, n8n's status line, and the items out
+# of every node (one number per output; IF: true/false; several runs of a node joined by +).
+
+== n8n 2.47.7 (n8nio/n8n@sha256:b4b90747b81fcda7e76550c0d3aa7f0f64917a1e9573cff40d6834eaf2e0f8ea) docker exit 0, n8n --version says 2.47.7
+status: success   finished: true   mode: cli   last node: Anything to alert?
+
+items out per node (one number per output; IF: true/false):
+  Run by hand                            1
+  Upload inbox (read_uploads, real)      1
+  Read fixture: uploads (read_uploads, dummy) 1
+  CRM contacts (read_crm, real)          1
+  Read fixture: CRM contacts (read_crm, dummy) 1
+  Request log (read_request_log, real)   1
+  Read fixture: request log (read_request_log, dummy) 1
+  Own log (read_own_log, real)           1
+  Read fixture: own log (read_own_log, dummy) 1
+  Four sources                           4
+  Sources answered? (sources_ok)         1
+  Sources ok?                            1/0
+  File plan (file_plan)                  1
+  Files to file (file_upload)            2
+  File in client folder (file_upload, real) 2
+  Filed (file_upload, dummy)             2
+  Notes for not filed (not_filed_note)   2
+  Note to dossier manager (not_filed_note, real) 2
+  Note sent (not_filed_note, dummy)      2
+  Who is late (who_late)                 1
+  Compose reminders (compose_reminder)   1
+  One item per reminder (approve_reminder) 2
+  A reminder to approve?                 2/0
+  Approve: dossier manager (approve_reminder, real) 2
+  Approved (approve_reminder, dummy)     2
+  Mail the client (send_reminder, real)  2
+  Reminder sent (send_reminder, dummy)   2
+  Back to one item (send_reminder)       1
+  Log rows (log_rows)                    4
+  A row to write?                        4/0
+  Own log rows (log_rows, real)          4
+  Log rows written (log_rows, dummy)     4
+  Reconcile (reconcile)                  1
+  Anything to alert?                     0/1
+
+== n8n 2.49.7 (n8nio/n8n@sha256:17a3e5a8c5e2a7440cc757f5392d57b50eefdfd46eac4532a7dea9bf2735d9ae) docker exit 0, n8n --version says 2.49.7
+status: success   finished: true   mode: cli   last node: Anything to alert?
+
+items out per node (one number per output; IF: true/false):
+  Run by hand                            1
+  Upload inbox (read_uploads, real)      1
+  Read fixture: uploads (read_uploads, dummy) 1
+  CRM contacts (read_crm, real)          1
+  Read fixture: CRM contacts (read_crm, dummy) 1
+  Request log (read_request_log, real)   1
+  Read fixture: request log (read_request_log, dummy) 1
+  Own log (read_own_log, real)           1
+  Read fixture: own log (read_own_log, dummy) 1
+  Four sources                           4
+  Sources answered? (sources_ok)         1
+  Sources ok?                            1/0
+  File plan (file_plan)                  1
+  Files to file (file_upload)            2
+  File in client folder (file_upload, real) 2
+  Filed (file_upload, dummy)             2
+  Notes for not filed (not_filed_note)   2
+  Note to dossier manager (not_filed_note, real) 2
+  Note sent (not_filed_note, dummy)      2
+  Who is late (who_late)                 1
+  Compose reminders (compose_reminder)   1
+  One item per reminder (approve_reminder) 2
+  A reminder to approve?                 2/0
+  Approve: dossier manager (approve_reminder, real) 2
+  Approved (approve_reminder, dummy)     2
+  Mail the client (send_reminder, real)  2
+  Reminder sent (send_reminder, dummy)   2
+  Back to one item (send_reminder)       1
+  Log rows (log_rows)                    4
+  A row to write?                        4/0
+  Own log rows (log_rows, real)          4
+  Log rows written (log_rows, dummy)     4
+  Reconcile (reconcile)                  1
+  Anything to alert?                     0/1
+
+== n8n 3.4.1 (n8nio/n8n@sha256:95f4fabd308669b35761ccf5b0d0a63526da06135e7e44d19d14694dbfd340be) docker exit 0, n8n --version says 3.4.1
+status: success   finished: true   mode: cli   last node: Anything to alert?
+
+items out per node (one number per output; IF: true/false):
+  Run by hand                            1
+  Upload inbox (read_uploads, real)      1
+  Read fixture: uploads (read_uploads, dummy) 1
+  CRM contacts (read_crm, real)          1
+  Read fixture: CRM contacts (read_crm, dummy) 1
+  Request log (read_request_log, real)   1
+  Read fixture: request log (read_request_log, dummy) 1
+  Own log (read_own_log, real)           1
+  Read fixture: own log (read_own_log, dummy) 1
+  Four sources                           4
+  Sources answered? (sources_ok)         1
+  Sources ok?                            1/0
+  File plan (file_plan)                  1
+  Files to file (file_upload)            2
+  File in client folder (file_upload, real) 2
+  Filed (file_upload, dummy)             2
+  Notes for not filed (not_filed_note)   2
+  Note to dossier manager (not_filed_note, real) 2
+  Note sent (not_filed_note, dummy)      2
+  Who is late (who_late)                 1
+  Compose reminders (compose_reminder)   1
+  One item per reminder (approve_reminder) 2
+  A reminder to approve?                 2/0
+  Approve: dossier manager (approve_reminder, real) 2
+  Approved (approve_reminder, dummy)     2
+  Mail the client (send_reminder, real)  2
+  Reminder sent (send_reminder, dummy)   2
+  Back to one item (send_reminder)       1
+  Log rows (log_rows)                    4
+  A row to write?                        4/0
+  Own log rows (log_rows, real)          4
+  Log rows written (log_rows, dummy)     4
+  Reconcile (reconcile)                  1
+  Anything to alert?                     0/1

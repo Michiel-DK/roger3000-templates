@@ -1,0 +1,463 @@
+{
+  "name": "Alert when a lead waits too long (business hours, Google Sheets, Slack)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Alert when a lead waits too long, counted in business hours\n\nFor sales and support teams who log leads in a Google Sheet. Every 15 minutes it counts how long each unanswered lead has waited in business hours only (your opening hours, closed days, holidays). Over your limit, it posts one Slack message and writes a report line, so each lead is alerted once. Unlike [template 8293](https://n8n.io/workflows/8293) (read 23 Nov 2026: clock minutes, no record of past alerts), this skips nights and weekends and remembers who was alerted.\n\n### How it works\n1. **Settings** holds every value you change.\n2. Two Sheets nodes read the leads and the report tab.\n3. A Code node counts the business minutes and skips leads already reported.\n4. Slack posts; then the report line is written. If a run fails part-way, the next run may alert again.\n\nOne bad row (missing column, empty id, unreadable time) stops the run, and no lead is alerted until it is fixed. Set an error workflow to hear about it. An empty leads tab ends quietly.\n\n### Setup\n1. Make a tab `leads` with the headers `lead_id`, `received_at`, `replied_at`, `owner` (`replied_at` before `owner`), and an empty tab `alerts_sent`.\n2. Set the spreadsheet time zone (File > Settings) to `time_zone` in the **Settings** node. Times: date-time cells or `2026-11-24 14:30`.\n3. Add credentials to the three Sheets nodes and **Post to Slack**; invite the Slack app to the channel.\n4. Fill in **Settings** (replace the example holidays).\n5. Answer or delete old leads first: the first run alerts every unanswered lead over the limit. Then activate.\n\n### Customization\nChange the interval in **Every 15 minutes**, or swap Slack for an e-mail node.\n\nTested on n8n 2.47.7, with sample rows in place of the Sheets and Slack nodes.",
+        "height": 1140,
+        "width": 620
+      },
+      "id": "88b30763-09e0-4f15-a11f-5a6e372cc489",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -780,
+        -380
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 1. Settings\nEvery value you change: sheet link, tab names, time zone, opening hours per day (`09:00-17:30`, `09:00-12:30, 13:30-18:00` or `closed`), holidays as YYYY-MM-DD (the examples are England's: replace them), limit in business hours, Slack channel.",
+        "height": 400,
+        "width": 460,
+        "color": 7
+      },
+      "id": "d81e85c8-f8be-4c39-aad3-12e730a4ce0d",
+      "name": "Note: settings",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -100,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 2. Read the sheet\nDates are read as serial numbers, so the display format does not matter. **Read alerted leads** reads the report tab once; an empty tab means nothing was alerted yet.",
+        "height": 400,
+        "width": 460,
+        "color": 7
+      },
+      "id": "5eb42076-935b-43a0-a973-97765a82e1bf",
+      "name": "Note: read the sheet",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        400,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 3. Count and alert\nLeads over the limit and not alerted before. The report line is written only after Slack posts, so a lead nobody was told about is never marked as alerted.",
+        "height": 400,
+        "width": 1140,
+        "color": 7
+      },
+      "id": "1707fb5f-7704-45b9-a35b-3a33028924e8",
+      "name": "Note: count and alert",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        900,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      },
+      "id": "15dae8b7-c2e5-43cc-ae70-deff49201932",
+      "name": "Every 15 minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c601e8fa-2bec-482d-afe9-2dab5340917f",
+              "name": "sheet_url",
+              "value": "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/edit",
+              "type": "string"
+            },
+            {
+              "id": "33dc1972-915c-4225-a381-aac8012b25c4",
+              "name": "leads_tab",
+              "value": "leads",
+              "type": "string"
+            },
+            {
+              "id": "cb328fa0-4a22-48ba-afc5-df75ec04be1e",
+              "name": "report_tab",
+              "value": "alerts_sent",
+              "type": "string"
+            },
+            {
+              "id": "49ab0b82-f402-42be-a858-13e701e9a019",
+              "name": "time_zone",
+              "value": "Europe/London",
+              "type": "string"
+            },
+            {
+              "id": "30739649-519d-4d45-a017-bfb3dbe660b7",
+              "name": "monday",
+              "value": "09:00-17:30",
+              "type": "string"
+            },
+            {
+              "id": "3d7441c9-3370-44e7-a18b-258acdd21e6c",
+              "name": "tuesday",
+              "value": "09:00-17:30",
+              "type": "string"
+            },
+            {
+              "id": "d450d834-4f04-419e-aff8-6e666e36774f",
+              "name": "wednesday",
+              "value": "09:00-17:30",
+              "type": "string"
+            },
+            {
+              "id": "bd9ac850-fbed-46eb-a30a-332a32f443fa",
+              "name": "thursday",
+              "value": "09:00-17:30",
+              "type": "string"
+            },
+            {
+              "id": "ed12516c-0419-43e1-aaff-0aa37b342bf4",
+              "name": "friday",
+              "value": "09:00-17:00",
+              "type": "string"
+            },
+            {
+              "id": "9830dc8c-247e-40f5-a200-3970f3dc3165",
+              "name": "saturday",
+              "value": "closed",
+              "type": "string"
+            },
+            {
+              "id": "68f6dd66-83e5-4d79-acb3-57dc2a6dc537",
+              "name": "sunday",
+              "value": "closed",
+              "type": "string"
+            },
+            {
+              "id": "c7d62fff-902c-41c6-ad64-db10f50c9a86",
+              "name": "holidays",
+              "value": "2026-12-25, 2026-12-28, 2027-01-01",
+              "type": "string"
+            },
+            {
+              "id": "499877b1-433b-48a1-a63c-ae9881383d62",
+              "name": "limit_business_hours",
+              "value": 2,
+              "type": "number"
+            },
+            {
+              "id": "a20e845d-3d0b-4d40-a037-fe6df1581fd6",
+              "name": "slack_channel",
+              "value": "#leads",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "87eadba0-c4a1-42c0-a502-99749f3c7150",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        200,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('Settings').first().json.sheet_url }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Settings').first().json.leads_tab }}"
+        },
+        "options": {
+          "outputFormatting": {
+            "values": {
+              "general": "UNFORMATTED_VALUE",
+              "date": "SERIAL_NUMBER"
+            }
+          }
+        }
+      },
+      "id": "785d57ca-69df-4ec5-a7c6-9743da452554",
+      "name": "Read leads",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        460,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('Settings').first().json.sheet_url }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Settings').first().json.report_tab }}"
+        },
+        "options": {
+          "outputFormatting": {
+            "values": {
+              "general": "UNFORMATTED_VALUE",
+              "date": "SERIAL_NUMBER"
+            }
+          }
+        }
+      },
+      "id": "0a665f41-44f1-4822-a472-4b1385c4a7b5",
+      "name": "Read alerted leads",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        680,
+        60
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Counts how long each lead without a reply has waited, in business hours only, and returns one item per lead that\n// is over the limit and has not been alerted yet. No network, no model: dates and arithmetic only.\n// A bad setting or a bad row stops the run with one plain error that names the setting, the column and the row.\n\nconst REQUIRED = ['lead_id', 'received_at', 'replied_at', 'owner'];\nconst DAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];\nconst MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];\nconst WD = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };\nconst fail = msg => { throw new Error(msg); };\nconst blank = v => v === undefined || v === null || String(v).trim() === '';\n\n// ---- wall-clock time in a time zone (Intl only) ----\nconst fmtCache = {};\nfunction partsAt(ms, tz) {\n  const f = fmtCache[tz] = fmtCache[tz] || new Intl.DateTimeFormat('en-GB', { timeZone: tz, hourCycle: 'h23',\n    year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', weekday: 'short' });\n  const p = {};\n  for (const x of f.formatToParts(new Date(ms))) p[x.type] = x.value;\n  return { y: +p.year, mo: +p.month, d: +p.day, h: +p.hour, mi: +p.minute, s: +p.second, wd: WD[p.weekday] };\n}\nfunction offsetMs(ms, tz) { const p = partsAt(ms, tz); return Date.UTC(p.y, p.mo - 1, p.d, p.h, p.mi, p.s) - Math.floor(ms / 1000) * 1000; }\n// A local time that occurs twice (the hour repeated when the clocks go back) is read as its first occurrence; a local\n// time that does not exist (the hour skipped when the clocks go forward) is moved forward by the gap. The same rule in\n// every zone, east or west of UTC.\nfunction localToMs(y, mo, d, h, mi, s, tz) {\n  const guess = Date.UTC(y, mo - 1, d, h, mi, s);\n  const before = offsetMs(guess - 86400000, tz), after = offsetMs(guess + 86400000, tz); // a day either side: past any change, even at UTC+14\n  const real = [guess - before, guess - after].filter(ms => guess - offsetMs(ms, tz) === ms);\n  return real.length ? Math.min(...real) : guess - before;\n}\nconst isoDay = (y, mo, d) => `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;\n\n// ---- settings ----\nfunction readHours(day, value) {\n  const v = String(value === undefined || value === null ? '' : value).trim().toLowerCase();\n  if (v === 'closed') return [];\n  const ranges = v.split(',').map(r => r.trim());\n  const out = [];\n  for (const r of ranges) {\n    const m = r.match(/^(\\d{1,2}):(\\d{2})\\s*-\\s*(\\d{1,2}):(\\d{2})$/);\n    if (!m) fail(`Setting \"${day}\" is \"${value}\". Write opening hours as 09:00-17:30, two ranges as 09:00-12:30, 13:30-18:00, or the word closed.`);\n    const open = +m[1] * 60 + +m[2], close = +m[3] * 60 + +m[4];\n    if (+m[2] > 59 || +m[4] > 59 || open > 1440 || close > 1440 || !(close > open)) fail(`Setting \"${day}\" is \"${value}\": each range needs a start before its end, between 00:00 and 24:00.`);\n    out.push([open, close]);\n  }\n  out.sort((a, b) => a[0] - b[0]);\n  for (let i = 1; i < out.length; i++) if (out[i][0] < out[i - 1][1]) fail(`Setting \"${day}\" is \"${value}\": two ranges overlap, so that time would count twice. Write ranges that do not overlap, such as 09:00-12:30, 13:30-18:00.`);\n  return out;\n}\nfunction readSettings(s) {\n  s = s || {};\n  const tz = String(s.time_zone || '').trim();\n  if (!tz) fail('Setting \"time_zone\" is empty. Use a name such as Europe/London or America/New_York.');\n  try { new Intl.DateTimeFormat('en-GB', { timeZone: tz }); } catch (e) { fail(`Setting \"time_zone\" is \"${tz}\", which is not a time zone name. Use a name such as Europe/London or America/New_York.`); }\n  const hours = DAYS.map(day => readHours(day, s[day]));\n  if (!hours.some(h => h.length)) fail('Every day in Settings is closed, so no wait can be counted. Give at least one day opening hours.');\n  const holidays = new Set();\n  for (const h of String(s.holidays || '').split(',').map(x => x.trim()).filter(Boolean)) {\n    const m = h.match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);\n    const ok = m && new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).toISOString().slice(0, 10) === h;\n    if (!ok) fail(`Setting \"holidays\" has \"${h}\". Write each holiday as YYYY-MM-DD, separated by commas, for example 2026-12-25, 2026-12-26.`);\n    holidays.add(h);\n  }\n  const limit = Number(s.limit_business_hours);\n  if (blank(s.limit_business_hours) || !Number.isFinite(limit) || limit <= 0) fail(`Setting \"limit_business_hours\" is \"${s.limit_business_hours}\". Use a number above 0, for example 2 or 0.5.`);\n  return { tz, hours, holidays, limit };\n}\n\n// ---- business minutes in [startMs, endMs): per local day, the overlap with that day's opening ranges ----\nfunction businessMinutes(startMs, endMs, cfg) {\n  if (!(endMs > startMs)) return 0;\n  const s = partsAt(startMs, cfg.tz), e = partsAt(endMs, cfg.tz);\n  const last = Date.UTC(e.y, e.mo - 1, e.d);\n  let total = 0;\n  for (let day = Date.UTC(s.y, s.mo - 1, s.d); day <= last; day += 86400000) {\n    const dt = new Date(day);\n    const y = dt.getUTCFullYear(), mo = dt.getUTCMonth() + 1, d = dt.getUTCDate();\n    if (cfg.holidays.has(isoDay(y, mo, d))) continue;\n    for (const [open, close] of cfg.hours[dt.getUTCDay()]) {\n      const o = localToMs(y, mo, d, Math.floor(open / 60), open % 60, 0, cfg.tz);\n      const c = localToMs(y, mo, d, Math.floor(close / 60), close % 60, 0, cfg.tz);\n      total += Math.max(0, Math.min(endMs, c) - Math.max(startMs, o));\n    }\n  }\n  return total / 60000;\n}\n\n// ---- one cell to a time ----\n// Accepted: a date-time cell (Google Sheets serial number, read in the Settings time zone), or text in ISO form:\n// 2026-11-24 14:30, 2026-11-24T14:30:00 (both in the Settings time zone) or with an offset, 2026-11-24T14:30:00+01:00 / Z.\n// Anything else stops: 24/11/2026 could be the 24th of November or a typo, and a guess would be a silent wrong answer.\nconst SERIAL_MIN = 36526; // 2000-01-01: a smaller number is a count or an id, not a date\nconst SERIAL_MAX = 2958466; // 10000-01-01: a larger number is not a date cell (a time in milliseconds, for example)\nfunction parseTime(v, cfg) {\n  if (typeof v === 'number') {\n    if (!(v >= SERIAL_MIN && v < SERIAL_MAX)) return null;\n    const wall = Math.round((v - 25569) * 86400) * 1000; // days since 1899-12-30, as wall-clock time\n    const t = new Date(wall);\n    return localToMs(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate(), t.getUTCHours(), t.getUTCMinutes(), t.getUTCSeconds(), cfg.tz);\n  }\n  const m = String(v).trim().match(/^(\\d{4})-(\\d{2})-(\\d{2})[T ](\\d{1,2}):(\\d{2})(?::(\\d{2})(?:\\.\\d+)?)?\\s*(Z|[+-]\\d{2}:?\\d{2})?$/i);\n  if (!m) return null;\n  const [y, mo, d, h, mi, s] = [m[1], m[2], m[3], m[4], m[5], m[6] || '0'].map(Number);\n  const check = new Date(Date.UTC(y, mo - 1, d, h, mi, s));\n  if (check.getUTCFullYear() !== y || check.getUTCMonth() !== mo - 1 || check.getUTCDate() !== d || check.getUTCHours() !== h || check.getUTCMinutes() !== mi) return null;\n  if (!m[7]) return localToMs(y, mo, d, h, mi, s, cfg.tz);\n  if (/^z$/i.test(m[7])) return Date.UTC(y, mo - 1, d, h, mi, s);\n  const off = m[7].replace(':', ''), sign = off[0] === '-' ? -1 : 1;\n  if (+off.slice(1, 3) > 14 || +off.slice(3, 5) > 59) return null;\n  return Date.UTC(y, mo - 1, d, h, mi, s) - sign * (+off.slice(1, 3) * 60 + +off.slice(3, 5)) * 60000;\n}\n\n// ---- texts ----\nfunction whenLocal(ms, tz) {\n  const p = partsAt(ms, tz);\n  return `${DAYS[p.wd].slice(0, 1).toUpperCase()}${DAYS[p.wd].slice(1, 3)} ${p.d} ${MONTHS[p.mo - 1]} ${p.y} ${String(p.h).padStart(2, '0')}:${String(p.mi).padStart(2, '0')}`;\n}\n// Rounded up to the minute, so a wait just over the limit never reads as equal to it (\"2 h 1 min\", not \"2 h\").\n// 0.01: a serial number is exact to about a second, not to the millisecond. The text and the report figure both use this.\nconst upToMinute = min => Math.ceil(min - 0.01);\nfunction hoursAndMinutes(min) {\n  const m = upToMinute(min), h = Math.floor(m / 60), r = m % 60;\n  return h && r ? `${h} h ${r} min` : h ? `${h} h` : `${r} min`;\n}\nconst round2up = n => Math.ceil(n * 100 - 1e-6) / 100; // up, as in the text: a wait over the limit is never written as the limit\n\n// ---- the run ----\n// leadRows: the rows of the leads tab as the Google Sheets node returns them (header names as keys, row_number added).\n// alertedRows: the rows of the report tab; an empty tab gives one empty item, which means \"nothing alerted yet\".\nfunction findLeadsOverLimit({ settings, leadRows, alertedRows, nowMs, leadsTab, reportTab }) {\n  const cfg = readSettings(settings);\n  const tabL = leadsTab || 'leads', tabR = reportTab || 'report';\n  if (!Number.isFinite(nowMs)) fail('The current time is missing.');\n  // A row with every cell blank is not a lead (a cleared row in the middle of the tab): it is skipped, not an error.\n  const rows = (leadRows || []).filter(r => r && Object.keys(r).some(k => k !== 'row_number' && !blank(r[k])));\n  if (!rows.length) return []; // an empty leads tab: nothing to count, the run ends quietly\n\n  const found = new Set(rows.flatMap(r => Object.keys(r)));\n  const shown = [...found].filter(k => k !== 'row_number').map(k => `\"${k}\"`).join(', ');\n  for (const col of REQUIRED) {\n    if (!found.has(col)) fail(`The ${tabL} tab has no \"${col}\" column. Its first row must hold lead_id, received_at, replied_at and owner; found ${shown}.` +\n      (col === 'replied_at' ? ' If the column is there, move it before owner: the sheet sends no value for an empty last cell.' : ''));\n  }\n  const where = r => `row ${r.row_number !== undefined ? r.row_number : '?'} of the ${tabL} tab`;\n\n  const already = new Set();\n  const reportRows = (alertedRows || []).filter(r => r && Object.keys(r).length);\n  if (reportRows.length && !reportRows.some(r => 'lead_id' in r)) fail(`The ${tabR} tab has rows but no \"lead_id\" column. Leave its first row empty (the workflow writes it) or start it with lead_id.`);\n  for (const r of reportRows) if (!blank(r.lead_id)) already.add(String(r.lead_id).trim());\n\n  const seen = new Set(), out = [];\n  for (const r of rows) {\n    for (const col of ['lead_id', 'received_at', 'owner']) if (blank(r[col])) fail(`\"${col}\" is empty in ${where(r)}. Fill it in or delete the row.`);\n    if (!('replied_at' in r)) fail(`Row ${r.row_number !== undefined ? r.row_number : '?'} of the ${tabL} tab has no replied_at cell. Move the replied_at column before owner: the sheet sends no value for an empty last cell.`);\n    const id = String(r.lead_id).trim();\n    if (seen.has(id)) fail(`lead_id \"${id}\" appears twice in the ${tabL} tab (again in row ${r.row_number !== undefined ? r.row_number : '?'}). Each lead needs its own id.`);\n    seen.add(id);\n    // A date-only cell is a whole serial number: read as midnight it would count from opening time, a silent wrong wait.\n    for (const col of ['received_at', 'replied_at']) if (typeof r[col] === 'number' && Number.isInteger(r[col]) && r[col] >= SERIAL_MIN && r[col] < SERIAL_MAX) fail(`\"${col}\" in ${where(r)} has a date but no time. Add the time, for example 2026-11-24 14:30 (for exactly midnight, write 00:01).`);\n    const received = parseTime(r.received_at, cfg);\n    if (received === null) fail(`\"received_at\" in ${where(r)} is \"${r.received_at}\", which is not a date and time this workflow reads. Use a date-time cell or write 2026-11-24 14:30.`);\n    if (received > nowMs + 5 * 60000) fail(`\"received_at\" in ${where(r)} is ${whenLocal(received, cfg.tz)}, later than now. Check the date and the time zone setting.`);\n    if (!blank(r.replied_at)) {\n      const replied = parseTime(r.replied_at, cfg);\n      if (replied === null) fail(`\"replied_at\" in ${where(r)} is \"${r.replied_at}\", which is not a date and time this workflow reads. Use a date-time cell, write 2026-11-24 15:10, or leave it empty.`);\n      if (replied < received) fail(`\"replied_at\" in ${where(r)} is before its received_at. Check both times.`);\n      if (replied > nowMs + 5 * 60000) fail(`\"replied_at\" in ${where(r)} is ${whenLocal(replied, cfg.tz)}, later than now. Check the date and the time zone setting.`);\n      continue; // answered: nothing to alert\n    }\n    if (already.has(id)) continue; // alerted on an earlier run\n    const waited = businessMinutes(received, nowMs, cfg);\n    if (upToMinute(waited) / 60 <= cfg.limit) continue; // still under the limit (the same rounded figure the text shows): no alert, and no hours figure written anywhere\n    const owner = String(r.owner).trim();\n    out.push({\n      lead_id: id, owner, received_at: whenLocal(received, cfg.tz), waited_business_hours: round2up(upToMinute(waited) / 60),\n      limit_business_hours: cfg.limit, alerted_at: whenLocal(nowMs, cfg.tz),\n      text: `Lead ${id} (owner: ${owner}) has waited ${hoursAndMinutes(waited)} of business time without a reply, over the limit of ${hoursAndMinutes(cfg.limit * 60)}. It came in on ${whenLocal(received, cfg.tz)}.`,\n    });\n  }\n  return out;\n}\n\nconst settings = $('Settings').first().json;\nconst leadRows = $('Read leads').all().map(i => i.json);\nconst alertedRows = $input.all().map(i => i.json);\nconst found = findLeadsOverLimit({ settings, leadRows, alertedRows, nowMs: $now.toMillis(), leadsTab: settings.leads_tab, reportTab: settings.report_tab });\nreturn found.map(json => ({ json, pairedItem: { item: 0 } }));\n"
+      },
+      "id": "d9908193-c4dc-4b68-aba8-230dc8a8520d",
+      "name": "Find leads over the limit",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Settings').first().json.slack_channel }}"
+        },
+        "text": "={{ $json.text }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "id": "7f72ee20-452c-447a-ae09-4a1577fb7ac9",
+      "name": "Post to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        1200,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "55d787f7-c6f6-4819-aa01-8ca7d85ed3f0",
+              "name": "alerted_at",
+              "value": "={{ $('Find leads over the limit').all()[$itemIndex].json.alerted_at }}",
+              "type": "string"
+            },
+            {
+              "id": "62241ba0-00cb-42fa-a1af-ac6c8084e0f2",
+              "name": "lead_id",
+              "value": "={{ $('Find leads over the limit').all()[$itemIndex].json.lead_id }}",
+              "type": "string"
+            },
+            {
+              "id": "aff4c1b0-1459-47bc-afa3-081503b0ed7c",
+              "name": "owner",
+              "value": "={{ $('Find leads over the limit').all()[$itemIndex].json.owner }}",
+              "type": "string"
+            },
+            {
+              "id": "b055ae2c-9422-49bd-a0af-4c5730fa4505",
+              "name": "received_at",
+              "value": "={{ $('Find leads over the limit').all()[$itemIndex].json.received_at }}",
+              "type": "string"
+            },
+            {
+              "id": "b3fd18d2-299f-4fe8-aff8-1544e7a2aae2",
+              "name": "waited_business_hours",
+              "value": "={{ $('Find leads over the limit').all()[$itemIndex].json.waited_business_hours }}",
+              "type": "number"
+            },
+            {
+              "id": "499877b1-433b-48a1-a63c-ae9881383d62",
+              "name": "limit_business_hours",
+              "value": "={{ $('Find leads over the limit').all()[$itemIndex].json.limit_business_hours }}",
+              "type": "number"
+            },
+            {
+              "id": "a20e845d-3d0b-4d40-a037-fe6df1581fd6",
+              "name": "slack_channel",
+              "value": "={{ $('Settings').first().json.slack_channel }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "dfcbcbae-561d-495a-ae07-54b3706a38f5",
+      "name": "Report line",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1440,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('Settings').first().json.sheet_url }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Settings').first().json.report_tab }}"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "id": "d9c27820-2f16-4c94-a0de-3b96cb988597",
+      "name": "Write report line",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1680,
+        60
+      ]
+    }
+  ],
+  "connections": {
+    "Every 15 minutes": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Read leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read leads": {
+      "main": [
+        [
+          {
+            "node": "Read alerted leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read alerted leads": {
+      "main": [
+        [
+          {
+            "node": "Find leads over the limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find leads over the limit": {
+      "main": [
+        [
+          {
+            "node": "Post to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post to Slack": {
+      "main": [
+        [
+          {
+            "node": "Report line",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Report line": {
+      "main": [
+        [
+          {
+            "node": "Write report line",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

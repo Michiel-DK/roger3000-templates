@@ -1,0 +1,77 @@
+{
+  "input": [
+    {
+      "name": "message",
+      "type": "text",
+      "label": "Message to check",
+      "required": true,
+      "multiline": true
+    },
+    {
+      "name": "facts_numbers",
+      "spec": {
+        "type": "text"
+      },
+      "type": "array",
+      "label": "Numbers and date parts the message may use"
+    },
+    {
+      "name": "must_mention",
+      "spec": {
+        "type": "text"
+      },
+      "type": "array",
+      "label": "Names that must appear"
+    },
+    {
+      "name": "must_not_mention",
+      "spec": {
+        "type": "text"
+      },
+      "type": "array",
+      "label": "Names that must not appear"
+    },
+    {
+      "name": "facts_give_reason",
+      "type": "boolean",
+      "label": "The facts give a reason"
+    }
+  ],
+  "output": [
+    {
+      "name": "pass",
+      "type": "boolean",
+      "label": "pass"
+    },
+    {
+      "name": "numbers",
+      "type": "text",
+      "label": "numbers: why it failed (empty = passed)"
+    },
+    {
+      "name": "names",
+      "type": "text",
+      "label": "names: why it failed (empty = passed)"
+    },
+    {
+      "name": "length",
+      "type": "text",
+      "label": "length: why it failed (empty = passed)"
+    },
+    {
+      "name": "reasons",
+      "type": "text",
+      "label": "reasons: why it failed (empty = passed)"
+    },
+    {
+      "name": "judgement",
+      "type": "text",
+      "label": "judgement: why it failed (empty = passed)"
+    },
+    {
+      "name": "facts_line",
+      "type": "text",
+      "label": "facts line (send this, not a failed message)"
+    }
+  ]
+}

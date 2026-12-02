@@ -1,0 +1,271 @@
+{
+  "name": "Check an AI message against its facts (full, no model)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Check an AI message against its facts (full)\n\nA model wrote a message: an alert, a report line, a post. This workflow checks it against the facts it was written from, before anyone sends it. It uses no model: regular expressions, word lists and counts, so the same message always gets the same answer, and nothing is sent anywhere.\n\n### How it works\n1. Your flow calls it.\n2. **Settings** maps the facts into ten fields.\n3. **Check the message** runs seven checks: numbers, actor (the actor and campaign are named, no other person), field (the changed field, no other), length (one sentence, 12 to 40 words), language (English, no jargon such as \"CPA\"), reasons (no \"because\" unless the facts give one), judgement (no \"good\", \"risky\").\n4. Out: `{ pass: true }`, or `{ pass: false, failed, facts_line }`. On a fail, send the facts line instead.\n\nOn our 224 saved English test cases, written for these checks, it stopped 111 of the 111 faulty messages and none that should pass; not a rate measured on real messages. It does not catch jargon that is not on its list, the wrong direction of a change, or anything not in the facts you give it. Bad or missing facts are an error. `50,000` is 50000; `12,5` stops.\n\n### Setup\n1. Publish this workflow. Until then a call fails: \"Workflow is not active and cannot be executed\".\n2. In your flow, add an Execute Workflow node that picks this workflow and maps `message` and `facts` (e.g. `{{ $json.facts }}`): `numbers`, `date` (YYYY-MM-DD), `actor`, `actorIsPerson` (false when a rule acted), `people` (every person), `campaign`, `fieldLabel`, `glossary` (every field label), `facts_give_reason`.\n3. Add an IF on `pass`.\n4. To try it, run **Try it: run by hand**.\n\nTested on n8n 2.47.7.",
+        "height": 1000,
+        "width": 560
+      },
+      "id": "mcf-01",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -720,
+        -300
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Try it\nThree invented inputs: one passes, one has a wrong number (180 is not in the facts), one uses platform jargon (CPA). Click the play button on **Try it: run by hand**, then open **Check the message**. Delete this path once your own flow calls it.",
+        "height": 260,
+        "width": 680,
+        "color": 7
+      },
+      "id": "mcf-02",
+      "name": "Note: try it",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -120,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### The checks\n**Settings** maps the facts; **Check the message** runs seven checks, no model, no network. The English word lists and the jargon list are in the code. Unknown words and claims not in the facts pass.",
+        "height": 360,
+        "width": 900,
+        "color": 7
+      },
+      "id": "mcf-03",
+      "name": "Note: the checks",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "message",
+              "type": "string"
+            },
+            {
+              "name": "facts",
+              "type": "object"
+            }
+          ]
+        }
+      },
+      "id": "mcf-04",
+      "name": "When called by another workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "mcf-05",
+      "name": "Try it: run by hand",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"examples\": [\n    {\n      \"message\": \"Anna Lee raised the spending limit of Spring Sale from 120 to 150 euro on 20 November.\",\n      \"facts\": {\n        \"numbers\": [\n          120,\n          150\n        ],\n        \"date\": \"2026-11-20\",\n        \"actor\": \"Anna Lee\",\n        \"actorIsPerson\": true,\n        \"people\": [\n          \"Anna Lee\",\n          \"Tom Berg\"\n        ],\n        \"campaign\": \"Spring Sale\",\n        \"fieldLabel\": \"spending limit\",\n        \"glossary\": [\n          \"spending limit\",\n          \"end date\"\n        ],\n        \"facts_give_reason\": false\n      }\n    },\n    {\n      \"message\": \"Anna Lee raised the spending limit of Spring Sale from 120 to 180 euro on 20 November.\",\n      \"facts\": {\n        \"numbers\": [\n          120,\n          150\n        ],\n        \"date\": \"2026-11-20\",\n        \"actor\": \"Anna Lee\",\n        \"actorIsPerson\": true,\n        \"people\": [\n          \"Anna Lee\",\n          \"Tom Berg\"\n        ],\n        \"campaign\": \"Spring Sale\",\n        \"fieldLabel\": \"spending limit\",\n        \"glossary\": [\n          \"spending limit\",\n          \"end date\"\n        ],\n        \"facts_give_reason\": false\n      }\n    },\n    {\n      \"message\": \"Anna Lee raised the spending limit of Spring Sale from 120 to 150 euro on 20 November, with a lower CPA.\",\n      \"facts\": {\n        \"numbers\": [\n          120,\n          150\n        ],\n        \"date\": \"2026-11-20\",\n        \"actor\": \"Anna Lee\",\n        \"actorIsPerson\": true,\n        \"people\": [\n          \"Anna Lee\",\n          \"Tom Berg\"\n        ],\n        \"campaign\": \"Spring Sale\",\n        \"fieldLabel\": \"spending limit\",\n        \"glossary\": [\n          \"spending limit\",\n          \"end date\"\n        ],\n        \"facts_give_reason\": false\n      }\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "mcf-06",
+      "name": "Three examples",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        120,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "examples",
+        "options": {}
+      },
+      "id": "mcf-07",
+      "name": "One item per example",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        320,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "mcf-message",
+              "name": "message",
+              "value": "={{ $json.message }}",
+              "type": "string"
+            },
+            {
+              "id": "mcf-numbers",
+              "name": "numbers",
+              "value": "={{ ($json.facts || {}).numbers }}",
+              "type": "array"
+            },
+            {
+              "id": "mcf-date",
+              "name": "date",
+              "value": "={{ ($json.facts || {}).date }}",
+              "type": "string"
+            },
+            {
+              "id": "mcf-actor",
+              "name": "actor",
+              "value": "={{ ($json.facts || {}).actor }}",
+              "type": "string"
+            },
+            {
+              "id": "mcf-actor_is_person",
+              "name": "actor_is_person",
+              "value": "={{ ($json.facts || {}).actorIsPerson }}",
+              "type": "boolean"
+            },
+            {
+              "id": "mcf-people",
+              "name": "people",
+              "value": "={{ ($json.facts || {}).people }}",
+              "type": "array"
+            },
+            {
+              "id": "mcf-campaign",
+              "name": "campaign",
+              "value": "={{ ($json.facts || {}).campaign }}",
+              "type": "string"
+            },
+            {
+              "id": "mcf-field_label",
+              "name": "field_label",
+              "value": "={{ ($json.facts || {}).fieldLabel }}",
+              "type": "string"
+            },
+            {
+              "id": "mcf-glossary",
+              "name": "glossary",
+              "value": "={{ ($json.facts || {}).glossary }}",
+              "type": "array"
+            },
+            {
+              "id": "mcf-reason",
+              "name": "reason",
+              "value": "={{ ($json.facts || {}).facts_give_reason }}",
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {
+          "ignoreConversionErrors": true
+        }
+      },
+      "id": "mcf-08",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        380,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Seven checks, no model, no network: regular expressions, word lists and counts. Same message, same answer, every run.\n// In: one item per message with the Settings fields. Out: { pass: true }, or { pass: false, failed: [[check, why], ...], facts_line }.\n// A missing message or facts, a list that is not a list, or an empty required fact gives one plain English error naming the field.\n// BAD_INPUT 'stop': that error stops the whole run (one bad item stops them all). 'fail': that item fails on its own, with\n// failed [[\"input\", error]], and the other items still run.\nconst BAD_INPUT = \"stop\";\nconst module = { exports: {} };\n// ---- the checks ----\n'use strict';\n// Seven deterministic checks on one drafted sentence against its facts row.\n// Plain functions, no dependencies. Paste into an n8n Code node or run with node.\n\nconst leftOutWordList = name => new Proxy([], { get() { throw new Error(`word list ${name} is not in this en copy of checks.js: its word lists are LISTS.en of the language block`); } });\nconst STOPWORDS = leftOutWordList('STOPWORDS');\nconst JARGON = ['ad set','adset','ad group','bidding strategy','bid strategy','target cpa','target roas','roas','cpc','cpa','cpm','impression share','lookalike','placement','conversion value','campaign','daily budget','lifetime budget'];\nconst CAUSAL = leftOutWordList('CAUSAL');\nconst JUDGEMENT = leftOutWordList('JUDGEMENT');\n\nfunction normNumber(s) {\n  // \"€1.200,50\" -> \"1200.50\", \"40%\" -> \"40\", \"12,5\" -> \"12.5\", \"-€1.640,00\" / \"€ -41,2\" -> \"-1640\" / \"-41.2\"\n  let t = s.replace(/[€$%\\s]/g, '').replace(/^\\u2212/, '-');\n  const neg = /^-\\d/.test(t);\n  if (neg) t = t.slice(1);\n  if (/^\\d{1,3}(\\.\\d{3})+(,\\d+)?$/.test(t)) t = t.replace(/\\./g, '').replace(',', '.');\n  else if (/^\\d+,\\d+$/.test(t)) t = t.replace(',', '.');\n  else t = t.replace(/,/g, '');\n  const n = Number(t);\n  return Number.isFinite(n) ? String(neg && n !== 0 ? -n : n) : null;\n}\n// The minus sign is part of the number (\"-1640\", \"- 1640\", \"€ -41,2\", \"-€1.640,00\", \"−35\"), but only when no digit or\n// letter stands right before it: the hyphens of a date (02-04-2026, 2026-10-03) and of \"Q-4\" are not signs.\nfunction numbersIn(text) {\n  const found = text.match(/(?:(?<![\\p{L}\\p{N}])[-\\u2212]\\s?)?€?\\s?(?:(?<![\\p{L}\\p{N}])[-\\u2212]\\s?)?\\d[\\d.,]*\\s?%?/gu) || [];\n  return found.map(t => normNumber(t.replace(/[.,]\\s?$/, ''))).filter(Boolean);\n}\nfunction words(text) { return (text.match(/[\\p{L}\\p{N}€%.,-]+/gu) || []).filter(w => /[\\p{L}\\p{N}]/u.test(w)); }\nfunction has(text, term, stem) { return new RegExp(`(^|[^\\\\p{L}])${term.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&')}${stem ? '\\\\p{L}{0,3}' : ''}([^\\\\p{L}]|$)`, 'iu').test(text); }\n\n// Agreed terms (opts.allow, a list the caller passes) and the string values the facts row carries verbatim (a\n// campaign or rule name) are blanked out before the jargon match, so jargon inside them is not counted. Only when\n// opts.allow is an array; with no opts the text is returned as is. The stopword share is read from the original text.\nfunction stringLeaves(v) {\n  if (typeof v === 'string') return [v];\n  if (Array.isArray(v)) return v.flatMap(stringLeaves);\n  if (v && typeof v === 'object') return Object.values(v).flatMap(stringLeaves);\n  return [];\n}\nfunction maskAgreed(text, facts, opts) {\n  if (!(opts && Array.isArray(opts.allow))) return text;\n  const terms = [...opts.allow.filter(t => typeof t === 'string'), ...stringLeaves(facts)].filter(t => t.trim()).sort((a, b) => b.length - a.length);\n  let out = text;\n  for (const t of terms) out = out.replace(new RegExp(`(?<![\\\\p{L}])${t.trim().replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&')}(?![\\\\p{L}])`, 'giu'), ' ');\n  return out;\n}\n\nconst checks = {\n  numbers(draft, facts) {\n    const allowed = new Set((facts.numbers || []).map(n => normNumber(String(n))));\n    if (facts.date) String(facts.date).split(/[-T :]/).filter(Boolean).forEach(x => allowed.add(normNumber(x))); // the event date is a fact: year, month, day\n    const bad = numbersIn(draft).filter(n => !allowed.has(n));\n    return bad.length ? `figure not in facts: ${bad.join(', ')}` : null;\n  },\n  actor(draft, facts) {\n    const people = facts.people || [];\n    const named = people.filter(p => has(draft, p));\n    if (facts.actorIsPerson) {\n      if (!has(draft, facts.actor)) return `actor ${facts.actor} not named`;\n      const other = named.filter(p => p !== facts.actor);\n      if (other.length) return `other person named: ${other.join(', ')}`;\n    } else if (named.length) {\n      return `rule made the change, draft names ${named.join(', ')}`;\n    }\n    if (facts.campaign && !has(draft, facts.campaign)) return `campaign ${facts.campaign} not named`;\n    return null;\n  },\n  field(draft, facts) {\n    if (!has(draft, facts.fieldLabel)) return `field label \"${facts.fieldLabel}\" missing`;\n    const other = (facts.glossary || []).filter(l => l !== facts.fieldLabel && has(draft, l));\n    return other.length ? `other field named: ${other.join(', ')}` : null;\n  },\n  length(draft) {\n    const terminators = (draft.replace(/\\d[.,]\\d/g, '0').match(/[.!?](\\s|$)/g) || []).length;\n    if (terminators !== 1) return `${terminators} sentence terminators, need 1`;\n    const n = words(draft).length;\n    return n < 12 || n > 40 ? `${n} words, need 12–40` : null;\n  },\n  language(draft, facts, opts) {\n    const ws = words(draft).map(w => w.toLowerCase().replace(/[.,]$/, ''));\n    const share = ws.filter(w => STOPWORDS.includes(w)).length / Math.max(ws.length, 1);\n    if (share < 0.15) return `stopword share ${(share * 100).toFixed(0)} %, need ≥ 15 %`;\n    const jargon = JARGON.filter(j => has(maskAgreed(draft, facts, opts), j));\n    return jargon.length ? `platform jargon: ${jargon.join(', ')}` : null;\n  },\n  reasons(draft, facts) {\n    if (facts.reason) return null;\n    const found = CAUSAL.filter(c => has(draft, c));\n    return found.length ? `reason given without one in the facts: \"${found.join('\", \"')}\"` : null;\n  },\n  judgement(draft) {\n    const found = JUDGEMENT.filter(j => has(draft, j, true)); // stem match\n    return found.length ? `judgement word: ${found.join(', ')}` : null;\n  },\n};\n\nfunction runAll(draft, facts, opts) {\n  const out = {};\n  for (const [name, fn] of Object.entries(checks)) out[name] = fn(draft, facts, opts); // null = pass, string = why it failed\n  return out;\n}\n\nmodule.exports = { checks, runAll, numbersIn, normNumber, STOPWORDS, JARGON, CAUSAL, JUDGEMENT };\n\n// ---- end of the checks (checks, runAll are now in scope) ----\n// ---- the English word lists and readings ----\n// >>> language begin (pasted into an n8n Code node after checks.js; it uses checks, STOPWORDS, JARGON, CAUSAL, JUDGEMENT, words, has and maskAgreed from checks.js)\nconst LISTS = {\n  en: {\n    name: 'English',\n    STOPWORDS: ['the','a','an','of','is','on','to','and','in','for','with','by','not','that','this','at','from','are','was','were','be','been','has','have','it','its','as','or','will','can','per','our'],\n    // \"for\" is not on the list: too common. \"since\" is (it gives a reason as often as a time).\n    CAUSAL: ['because','since','as a result','due to','owing to','therefore','thus','hence','so that','consequently','which is why','in order to','thanks to','on account of'],\n    JUDGEMENT: ['good','bad','worrying','too high','too low','too tight','too loose','better','worse','fine','wise','unwise','unfortunately','fortunately','notable','risk','risky','dangerous','nice','disappointing','strong','weak','wrong','justified','unjustified','a pity'],\n  },\n};\n\nfunction checksFor(language) {\n  const L = Object.prototype.hasOwnProperty.call(LISTS, language) ? LISTS[language] : null;\n  if (!L) throw new Error(`lib/checks/language.js: unknown language ${JSON.stringify(language)}; known: ${Object.keys(LISTS).join(', ')}`);\n  return {\n    numbers: EN_READING.numbers, // the en reading block below: English numbers\n    actor: EN_READING.actor, // the en reading block below: names whatever their case\n    field: checks.field,\n    length: checks.length,\n    language(draft, facts, opts) {\n      const ws = words(draft).map(w => w.toLowerCase().replace(/[.,]$/, ''));\n      const share = ws.filter(w => L.STOPWORDS.includes(w)).length / Math.max(ws.length, 1);\n      if (share < 0.15) return `${L.name} stopword share ${(share * 100).toFixed(0)} %, need ≥ 15 %`;\n      const jargon = JARGON.filter(j => has(maskAgreed(draft, facts, opts), j));\n      return jargon.length ? `platform jargon: ${jargon.join(', ')}` : null;\n    },\n    reasons(draft, facts) {\n      if (facts.reason) return null;\n      const found = L.CAUSAL.filter(c => has(draft, c));\n      return found.length ? `reason given without one in the facts: \"${found.join('\", \"')}\"` : null;\n    },\n    judgement(draft) {\n      const found = L.JUDGEMENT.filter(j => has(draft, j, true)); // stem match, as in checks.js: wise, wisely\n      return found.length ? `judgement word: ${found.join(', ')}` : null;\n    },\n  };\n}\n\nfunction runAllFor(language) {\n  const set = checksFor(language);\n  return function runAllInLanguage(draft, facts, opts) {\n    const out = {};\n    for (const [name, fn] of Object.entries(set)) out[name] = fn(draft, facts, opts); // null = pass, string = why it failed\n    return out;\n  };\n}\n// <<< language end\n// >>> en reading begin (pasted after the language block for 'en'; checksFor takes numbers and actor from EN_READING; it uses has from checks.js)\n// How an English message is read, for 'en' only. checks.js reads \"1.200,50\" as 1200.5 (a full stop groups thousands, a\n// comma is the decimal point), so an English \"50,000\" read as 50 and passed against the fact 50: a wrong pass. Here a\n// comma is a thousands separator only in the shape 1,200 or 50,000 or 1,200,000 (groups of three); the full stop is\n// the decimal point. Any other comma (\"12,5\", \"1,20\") and any number that does not parse (\"1.200.000\") is kept as\n// written, so it matches no fact and stops.\n// Names: a person in facts.people is the actor whatever the case (\"anna lee\" is \"Anna Lee\").\nfunction normNumberEn(s) {\n  // \"€1,200.50\" -> \"1200.5\", \"50,000\" -> \"50000\", \"40%\" -> \"40\", \"1.2\" -> \"1.2\", \"-€1,640.00\" -> \"-1640\"\n  const raw = s.trim();\n  let t = s.replace(/[€$%\\s]/g, '').replace(/^−/, '-');\n  const neg = /^-\\d/.test(t);\n  if (neg) t = t.slice(1);\n  if (/^\\d{1,3}(,\\d{3})+(\\.\\d+)?$/.test(t)) t = t.replace(/,/g, '');\n  else if (t.includes(',')) return raw;\n  const n = Number(t);\n  return Number.isFinite(n) ? String(neg && n !== 0 ? -n : n) : raw;\n}\n// The number pattern is checks.js's numbersIn, read with normNumberEn.\nfunction numbersInEn(text) {\n  const found = text.match(/(?:(?<![\\p{L}\\p{N}])[-−]\\s?)?€?\\s?(?:(?<![\\p{L}\\p{N}])[-−]\\s?)?\\d[\\d.,]*\\s?%?/gu) || [];\n  return found.map(t => normNumberEn(t.replace(/[.,]\\s?$/, ''))).filter(Boolean);\n}\nconst sameName = (a, b) => String(a).trim().toLowerCase() === String(b).trim().toLowerCase();\nconst EN_READING = {\n  numbers(draft, facts) {\n    const allowed = new Set((facts.numbers || []).map(n => normNumberEn(String(n))));\n    if (facts.date) String(facts.date).split(/[-T :]/).filter(Boolean).forEach(x => allowed.add(normNumberEn(x))); // the event date is a fact: year, month, day\n    const bad = numbersInEn(draft).filter(n => !allowed.has(n));\n    return bad.length ? `figure not in facts: ${bad.join(', ')}` : null;\n  },\n  actor(draft, facts) {\n    const people = facts.people || [];\n    const named = people.filter(p => has(draft, p));\n    if (facts.actorIsPerson) {\n      if (!has(draft, facts.actor)) return `actor ${facts.actor} not named`;\n      const other = named.filter(p => !sameName(p, facts.actor));\n      if (other.length) return `other person named: ${other.join(', ')}`;\n    } else if (named.length) {\n      return `rule made the change, draft names ${named.join(', ')}`;\n    }\n    if (facts.campaign && !has(draft, facts.campaign)) return `campaign ${facts.campaign} not named`;\n    return null;\n  },\n};\n// <<< en reading end\n// ---- end of the word lists (checksFor, runAllFor are now in scope) ----\nconst LANGUAGE = \"en\"; // English only: the English word lists are in LISTS.en above\nconst runChecks = runAllFor(LANGUAGE);\n\n// Bad input stops the run with one plain English error naming the field, instead of a silent pass.\n// The fields arrive as Settings passes them: null (or undefined) when the caller left a key out.\nconst given = v => v !== null && v !== undefined;\nfunction inputError(s) {\n  if (typeof s.message !== 'string' || !s.message.trim()) return '\"message\" is missing or empty: map it to the text to check.';\n  const keys = { numbers: 'numbers', date: 'date', actor: 'actor', actor_is_person: 'actorIsPerson', people: 'people',\n    campaign: 'campaign', field_label: 'fieldLabel', glossary: 'glossary', reason: 'facts_give_reason' };\n  if (!Object.keys(keys).some(k => given(s[k]))) {\n    return '\"facts\" is missing: map it to an object with numbers, date, actor, actorIsPerson, people, campaign, fieldLabel, glossary and facts_give_reason.';\n  }\n  const lists = { numbers: 'every figure the message may use', people: 'every person the message could name', glossary: 'every field label' };\n  for (const [k, what] of Object.entries(lists)) {\n    if (!given(s[k])) return `\"facts.${k}\" is missing: give ${what}, or [] for none.`;\n    if (!Array.isArray(s[k])) return `\"facts.${k}\" must be a list (an array), not ${typeof s[k]} ${JSON.stringify(s[k])}.`;\n  }\n  if (typeof s.actor_is_person !== 'boolean') return `\"facts.actorIsPerson\" must be true (a person made the change) or false (a rule did), not ${JSON.stringify(s.actor_is_person)}.`;\n  for (const k of ['actor', 'campaign', 'field_label', 'date']) {\n    if (given(s[k]) && typeof s[k] !== 'string') return `\"facts.${keys[k]}\" must be text, not ${typeof s[k]} ${JSON.stringify(s[k])}.`;\n  }\n  if (s.actor_is_person && !(s.actor || '').trim()) return '\"facts.actor\" is empty: give the person who made the change (actorIsPerson is true).';\n  if (!(s.field_label || '').trim()) return '\"facts.fieldLabel\" is missing or empty: give the field that changed.';\n  if (given(s.reason) && typeof s.reason !== 'boolean') return `\"facts.facts_give_reason\" must be true or false, not ${JSON.stringify(s.reason)}.`;\n  return null;\n}\n\n// The Settings fields back into the facts shape the checks read.\nfunction factsOf(s) {\n  return {\n    numbers: s.numbers || [], date: s.date || undefined,\n    actor: s.actor || '', actorIsPerson: s.actor_is_person === true, people: s.people || [],\n    campaign: s.campaign || '', fieldLabel: s.field_label || '', glossary: s.glossary || [], reason: s.reason === true,\n  };\n}\n// A failed message is not passed on; the facts are. Send facts_line (or your own sentence built from the facts) instead.\nfunction factsLine(f) {\n  const nums = [...f.numbers.map(String), ...(f.date ? [String(f.date)] : [])].join(', ') || 'none';\n  return `Facts: figures ${nums}; ${f.actorIsPerson ? 'changed by ' + f.actor : 'changed by a rule'}; campaign ${f.campaign || 'none'}; field ${f.fieldLabel || 'none'}.`;\n}\n\nreturn $input.all().map((item, i) => {\n  const bad = inputError(item.json);\n  const facts = factsOf(item.json);\n  if (bad && BAD_INPUT === 'stop') throw new Error(`${bad} [item ${i}]`);\n  if (bad) return { json: { pass: false, failed: [['input', bad]], facts_line: factsLine(facts) } };\n  // allow: [] (no agreed terms) turns on the masking of the facts' own words: a campaign \"Brand Campaign\" or a field\n  // \"daily budget\" is not counted as jargon. On our 224 saved English test cases (they are not shipped with this file) this changes no verdict.\n  const res = runChecks(String(item.json.message), facts, { allow: [] });\n  const failed = Object.keys(res).filter(k => res[k]).map(k => [k, res[k]]);\n  return { json: failed.length ? { pass: false, failed, facts_line: factsLine(facts) } : { pass: true } };\n});\n"
+      },
+      "id": "mcf-09",
+      "name": "Check the message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        600,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "When called by another workflow": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Try it: run by hand": {
+      "main": [
+        [
+          {
+            "node": "Three examples",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Three examples": {
+      "main": [
+        [
+          {
+            "node": "One item per example",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One item per example": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Check the message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "id": "msgCheckFull0001"
+}

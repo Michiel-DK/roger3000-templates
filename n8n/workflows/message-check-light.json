@@ -1,0 +1,241 @@
+{
+  "name": "Check an AI message against its facts (light, no model)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Check an AI message against its facts (light)\n\nA model wrote a message: an alert, a report line, a post. This workflow checks it against the facts it was written from, before anyone sends it. It uses no model: regular expressions, word lists and counts, so the same message always gets the same answer, and nothing is sent anywhere.\n\n### How it works\n1. Your flow calls it with `message` and `facts`.\n2. **Settings** maps the facts.\n3. **Check the message** runs five checks: numbers (every figure is in the facts), names (the right names appear, the wrong ones do not), length (one sentence, 12 to 40 words), reasons (no \"because\" unless the facts give one), judgement (no \"good\", \"worrying\", \"risky\").\n4. Out: `{ pass: true }`, or `{ pass: false, failed, facts_line }`. On a fail, send the facts line, not the message.\n\nOn our 224 saved English test cases, written for these checks, it stopped 108 of the 111 faulty messages and none that should pass; not a rate measured on real messages. It does not catch jargon, the wrong direction of a change, or anything not in the facts you give it. It ignores a minus sign. Give full names. A missing `message` or `facts`, or no numbers and no names, is an error.\n\n### Setup\n1. Publish this workflow. Until then a call fails: \"Workflow is not active and cannot be executed\".\n2. In your flow, add an Execute Workflow node that picks this workflow and maps `message` and `facts` (e.g. `{{ $json.facts }}`). `facts`: `numbers` (every figure the message may use, date parts too), `must_mention` and `must_not_mention` (lists of names), `facts_give_reason` (true or false).\n3. Add an IF on `pass`.\n4. To try it, run **Try it: run by hand**.\n\nTested on n8n 2.47.7.",
+        "height": 900,
+        "width": 560
+      },
+      "id": "mcl-01",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -720,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Try it\nThree invented inputs: one passes, one has a wrong number (180 is not in the facts), one names the wrong person. Click the play button on **Try it: run by hand**, then open **Check the message**. Delete this path once your own flow calls it.",
+        "height": 260,
+        "width": 680,
+        "color": 7
+      },
+      "id": "mcl-02",
+      "name": "Note: try it",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -120,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### The checks\n**Settings** maps the facts; **Check the message** runs five checks. Edit the English word lists at the top of the code. To switch a check off, remove it from `LIGHT_CHECKS` (e.g. `'length'`). Jargon and claims not in the facts pass.",
+        "height": 360,
+        "width": 900,
+        "color": 7
+      },
+      "id": "mcl-03",
+      "name": "Note: the checks",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "message",
+              "type": "string"
+            },
+            {
+              "name": "facts",
+              "type": "object"
+            }
+          ]
+        }
+      },
+      "id": "mcl-04",
+      "name": "When called by another workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "mcl-05",
+      "name": "Try it: run by hand",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"examples\": [\n    {\n      \"message\": \"Anna Lee raised the daily budget of Spring Sale from 120 to 150 euro on 20 November.\",\n      \"facts\": {\n        \"numbers\": [\n          120,\n          150,\n          20\n        ],\n        \"must_mention\": [\n          \"Anna Lee\",\n          \"Spring Sale\"\n        ],\n        \"must_not_mention\": [\n          \"Tom Berg\"\n        ],\n        \"facts_give_reason\": false\n      }\n    },\n    {\n      \"message\": \"Anna Lee raised the daily budget of Spring Sale from 120 to 180 euro on 20 November.\",\n      \"facts\": {\n        \"numbers\": [\n          120,\n          150,\n          20\n        ],\n        \"must_mention\": [\n          \"Anna Lee\",\n          \"Spring Sale\"\n        ],\n        \"must_not_mention\": [\n          \"Tom Berg\"\n        ],\n        \"facts_give_reason\": false\n      }\n    },\n    {\n      \"message\": \"Tom Berg raised the daily budget of Spring Sale from 120 to 150 euro on 20 November.\",\n      \"facts\": {\n        \"numbers\": [\n          120,\n          150,\n          20\n        ],\n        \"must_mention\": [\n          \"Anna Lee\",\n          \"Spring Sale\"\n        ],\n        \"must_not_mention\": [\n          \"Tom Berg\"\n        ],\n        \"facts_give_reason\": false\n      }\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "mcl-06",
+      "name": "Three examples",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        120,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "examples",
+        "options": {}
+      },
+      "id": "mcl-07",
+      "name": "One item per example",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        320,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "mcl-message",
+              "name": "message",
+              "value": "={{ $json.message }}",
+              "type": "string"
+            },
+            {
+              "id": "mcl-facts_numbers",
+              "name": "facts_numbers",
+              "value": "={{ ($json.facts || {}).numbers }}",
+              "type": "array"
+            },
+            {
+              "id": "mcl-must_mention",
+              "name": "must_mention",
+              "value": "={{ ($json.facts || {}).must_mention }}",
+              "type": "array"
+            },
+            {
+              "id": "mcl-must_not_mention",
+              "name": "must_not_mention",
+              "value": "={{ ($json.facts || {}).must_not_mention }}",
+              "type": "array"
+            },
+            {
+              "id": "mcl-facts_give_reason",
+              "name": "facts_give_reason",
+              "value": "={{ ($json.facts || {}).facts_give_reason }}",
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {
+          "ignoreConversionErrors": true
+        }
+      },
+      "id": "mcl-08",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        380,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Five checks, no model, no network: regular expressions, word lists and counts. Same message, same answer, every run.\n// In: one item per message with the five settings. Out: { pass: true }, or { pass: false, failed: [[check, why], ...], facts_line }.\n// A missing message or facts, or a list that is not a list, stops the run with an error that names the field.\n// To switch a check off, remove its name from LIGHT_CHECKS below (for example 'length').\n\n// The two English word lists. Edit them if your messages need other words.\nconst CAUSAL = [\"because\",\"since\",\"as a result\",\"due to\",\"owing to\",\"therefore\",\"thus\",\"hence\",\"so that\",\"consequently\",\"which is why\",\"in order to\",\"thanks to\",\"on account of\"];\nconst JUDGEMENT = [\"good\",\"bad\",\"worrying\",\"too high\",\"too low\",\"too tight\",\"too loose\",\"better\",\"worse\",\"fine\",\"wise\",\"unwise\",\"unfortunately\",\"fortunately\",\"notable\",\"risk\",\"risky\",\"dangerous\",\"nice\",\"disappointing\",\"strong\",\"weak\",\"wrong\",\"justified\",\"unjustified\",\"a pity\"];\n\n// >>> light begin\nconst L = 'A-Za-zÀ-ÖØ-öø-ÿ';                // \"a letter\" without \\p{L}\nconst esc = s => s.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');\nconst alternation = list => list.map(t => esc(t)).join('|');\n\n// One replace() chain. 1.200,50 / 1,200.50 / 50,000 -> 1200.50 / 1200.50 / 50000; 40,00 -> 40.\nfunction lightNumberText(s) {\n  let t = String(s);\n  t = t.replace(/(\\d)[.,](\\d{3})(?!\\d)/g, '$1$2').replace(/(\\d)[.,](\\d{3})(?!\\d)/g, '$1$2'); // thousands, twice for 1.200.000\n  t = t.replace(/(\\d),(\\d)/g, '$1.$2');                                                           // decimal comma\n  t = t.replace(/(\\d)\\.0+(?!\\d)/g, '$1').replace(/(\\.\\d*?[1-9])0+(?!\\d)/g, '$1');                 // 40.00 -> 40, 1.20 -> 1.2\n  return t;\n}\n// Allowed: the given numbers, without sign (light ignores the minus) and leading zeros.\nfunction lightAllowed(numbers) {\n  return [...new Set((numbers || []).map(String).map(n => lightNumberText(n).replace(/^[-−]/, '').replace(/^0+(?=\\d)/, '')).filter(n => /\\d/.test(n)))];\n}\nconst nameList = list => (list || []).filter(x => typeof x === 'string' && x.trim());\n// Zoë Müller -> Zoe Muller, Paweł -> Pawel: accents dropped, and the letters that do not split into letter + accent mapped.\nconst FOLD = { ł: 'l', Ł: 'L', ø: 'o', Ø: 'O', đ: 'd', Đ: 'D', ß: 'ss', æ: 'ae', Æ: 'AE', œ: 'oe', Œ: 'OE', ı: 'i', ħ: 'h', Ħ: 'H' };\nconst foldAccents = t => String(t).normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[łŁøØđĐßæÆœŒıħĦ]/g, c => FOLD[c]);\nfunction lightChecks(lists) {\n  return {\n    // Remove every allowed number (bounded by a non-digit, non-dot), then any digit left over is a figure not in the facts.\n    numbers(message, s) {\n      let t = lightNumberText(message);\n      const allowed = lightAllowed(s.facts_numbers);\n      if (allowed.length) t = t.replace(new RegExp(`(^|[^\\\\d.])0*(?:${alternation(allowed)})(?![\\\\d])`, 'g'), '$1 ');\n      t = t.replace(/(\\d)\\.(?!\\d)/g, '$1');                         // a full stop after a number is not a decimal point\n      const left = t.match(/\\d+(?:\\.\\d+)?/g);\n      return left ? `figure not in facts: ${left.join(', ')}` : null;\n    },\n    // Two lists: names that must appear, names that must not. Case-insensitive, letter-bounded.\n    names(message, s) {\n      const f = lists.fold ? foldAccents : (x => x);\n      const present = n => new RegExp(`(^|[^${L}])${esc(f(n))}(?![${L}])`, 'i').test(f(message));\n      const missing = nameList(s.must_mention).filter(n => !present(n));\n      if (missing.length) return `not named: ${missing.join(', ')}`;\n      const extra = nameList(s.must_not_mention).filter(present);\n      return extra.length ? `named but not in the facts: ${extra.join(', ')}` : null;\n    },\n    // One sentence, 12 to 40 words. Terminators: the length lost when [.!?] before a space or the end is removed;\n    // words: split on spaces after dropping tokens with no letter or digit.\n    length(message) {\n      const t = message.replace(/\\d[.,]\\d/g, '0');\n      const terminators = t.length - t.replace(/[.!?](?=\\s|$)/g, '').length;\n      if (terminators !== 1) return `${terminators} sentence terminators, need 1`;\n      const n = message.replace(/(^|\\s)[^A-Za-z0-9À-ÖØ-öø-ÿ€%\\s]+(?=\\s|$)/g, ' ').trim().split(/\\s+/).length;\n      return n < 12 || n > 40 ? `${n} words, need 12–40` : null;\n    },\n    // A fixed list of causal words: none unless the facts carry a reason.\n    reasons(message, s) {\n      if (s.facts_give_reason) return null;\n      const m = message.match(new RegExp(`(^|[^${L}])(${alternation(lists.CAUSAL)})(?![${L}])`, 'i'));\n      return m ? `reason word: ${m[2]}` : null;\n    },\n    // A fixed list of judgement words, 0 to 3 letters of stem (wise, wisely).\n    judgement(message) {\n      const m = message.match(new RegExp(`(^|[^${L}])(${alternation(lists.JUDGEMENT)})[${L}]{0,3}(?![${L}])`, 'i'));\n      return m ? `judgement word: ${m[2]}` : null;\n    },\n  };\n}\nconst LIGHT_CHECKS = ['numbers', 'names', 'length', 'reasons', 'judgement'];\n// Bad input is an error, never a pass. Returns the reason in plain English, or null when the input is usable.\nconst FACT_KEYS = { facts_numbers: 'facts.numbers', must_mention: 'facts.must_mention', must_not_mention: 'facts.must_not_mention' };\nconst given = v => v !== undefined && v !== null;\nfunction lightInputError(message, s) {\n  s = s || {};\n  if (typeof message !== 'string' || !message.trim()) return '\"message\" is missing or empty: map it to the text to check.';\n  if (![...Object.keys(FACT_KEYS), 'facts_give_reason'].some(k => given(s[k]))) {\n    return '\"facts\" is missing: map it to an object with numbers, must_mention, must_not_mention and facts_give_reason.';\n  }\n  for (const [k, name] of Object.entries(FACT_KEYS)) {\n    if (given(s[k]) && !Array.isArray(s[k])) return `\"${name}\" must be a list (an array), not ${typeof s[k]} ${JSON.stringify(s[k])}.`;\n  }\n  // Left out (not []) would switch the names check off without a word, e.g. a misspelt key: say so instead.\n  if (!given(s.must_mention)) return '\"facts.must_mention\" is missing: give the names that must appear, or [] for none.';\n  if (given(s.facts_give_reason) && typeof s.facts_give_reason !== 'boolean') return `\"facts.facts_give_reason\" must be true or false, not ${JSON.stringify(s.facts_give_reason)}.`;\n  const has = k => (s[k] || []).some(x => /\\S/.test(String(x)));\n  if (!has('facts_numbers') && !has('must_mention')) return '\"facts.numbers\" and \"facts.must_mention\" are both empty: there is nothing to check the message against.';\n  return null;\n}\nfunction runLight(message, settings, lists, item) {\n  const bad = lightInputError(message, settings);\n  if (bad) throw new Error(item === undefined ? bad : `${bad} [item ${item}]`);\n  const checks = lightChecks(Object.assign({}, lists, { fold: true }));\n  const failed = [];\n  for (const k of LIGHT_CHECKS) { const why = checks[k](message, settings); if (why) failed.push([k, why]); }\n  return failed;\n}\n// <<< light end\n\n// A failed message is not passed on; the facts are. Send facts_line (or your own sentence built from the facts) instead.\nfunction factsLine(s) {\n  const nums = (s.facts_numbers || []).map(String).join(', ') || 'none';\n  const names = (s.must_mention || []).join(', ') || 'none';\n  return `Facts: figures ${nums}; names ${names}.`;\n}\n\nreturn $input.all().map((item, i) => {\n  const s = item.json;\n  const failed = runLight(s.message, s, { CAUSAL, JUDGEMENT }, i);\n  return { json: failed.length ? { pass: false, failed, facts_line: factsLine(s) } : { pass: true } };\n});\n"
+      },
+      "id": "mcl-09",
+      "name": "Check the message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        600,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "When called by another workflow": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Try it: run by hand": {
+      "main": [
+        [
+          {
+            "node": "Three examples",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Three examples": {
+      "main": [
+        [
+          {
+            "node": "One item per example",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One item per example": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Check the message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "id": "msgCheckLight001"
+}
