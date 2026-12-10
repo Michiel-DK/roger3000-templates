@@ -67,7 +67,7 @@ The last test in each file fails if too little ran (fewer than 50 cases in `test
 
 ## Not tested
 
-- **The AI reply check and the response-time alert were not run in any n8n version as shipped**, only imported: into 2.47.7 on 30 Nov and 1 Dec 2026, and into 2.47.7, 2.49.7 and 3.4.1 on 10 Dec 2026, from the command line, without an error. The two message checks ran as shipped in all three versions on 10 Dec 2026, through their callers (above).
+- **The AI reply check and the response-time alert were not run in any n8n version as shipped**, only imported, from the command line, without an error: the AI reply check into 2.47.7 on 30 Nov and 1 Dec 2026, the response-time alert into 2.47.7 on 30 Nov 2026, and both into 2.47.7, 2.49.7 and 3.4.1 on 10 Dec 2026. The two message checks ran as shipped in all three versions on 10 Dec 2026, through their callers (above).
 - **Response-time alert: no real Google Sheet was read and no real Slack message was sent.** It has never run against a real Google or Slack account.
 - **AI reply check: no real Slack message was posted.** Only the Anthropic call was real. Twelve replies are an example, not a rate.
 - **Make: importing the blueprint in the Make editor was not tried.** The scenario was created through Make's API on a Free plan account and its checks were run there. Whether **Import Blueprint** brings the inputs and outputs along, and whether a scenario that calls it with **Call a scenario** receives the outputs, were not confirmed.
