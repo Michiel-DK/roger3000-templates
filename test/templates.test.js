@@ -343,11 +343,34 @@ test('Make: the limits its page states (no accent folding; a 13th name is a fals
 });
 
 // ---------------------------------------------------------------------------------------------------------------
+// n8n: the two callers (a Manual Trigger, the three examples in a Code node, an Execute Workflow node by id)
+// ---------------------------------------------------------------------------------------------------------------
+test('callers: each calls its check by the check\'s id, maps message and facts, and holds the check\'s three examples', () => {
+  for (const [kind, check, third] of [['light', lightCheck, ['names', 'not named: Anna Lee']], ['full', fullCheck, ['language', 'platform jargon: cpa']]]) {
+    const tpl = json(`n8n/workflows/message-check-${kind}.json`), c = json(`n8n/workflows/call-message-check-${kind}.json`);
+    const call = c.nodes.find(n => n.type === 'n8n-nodes-base.executeWorkflow');
+    assert.ok(call, `${kind}: no Execute Workflow node`);
+    assert.strictEqual(call.parameters.workflowId.value, tpl.id, `${kind}: the caller does not call the check's id`);
+    assert.deepStrictEqual(call.parameters.workflowInputs.value, { message: '={{ $json.message }}', facts: '={{ $json.facts }}' }, `${kind}: inputs`);
+    const code = c.nodes.find(n => n.type === 'n8n-nodes-base.code').parameters.jsCode;
+    const items = new Function(code)().map(i => i.json);
+    assert.deepStrictEqual(items, JSON.parse(nodeOf(tpl, 'Three examples').parameters.jsonOutput).examples, `${kind}: not the check's three examples`);
+    const out = check(items);
+    assert.deepStrictEqual(out[0], { pass: true }, kind);
+    assert.deepStrictEqual(out[1].failed, [['numbers', 'figure not in facts: 180']], kind);
+    assert.deepStrictEqual(out[2].failed, [third], kind);
+    assert.deepStrictEqual(Object.keys(c.connections).sort(), ['Run by hand', 'Three messages and their facts'], `${kind}: connections`);
+    count(3);
+  }
+});
+
+// ---------------------------------------------------------------------------------------------------------------
 // All files
 // ---------------------------------------------------------------------------------------------------------------
 test('no credential, account id, e-mail or token in any template workflow file', () => {
   const files = ['n8n/workflows/message-check-light.json', 'n8n/workflows/message-check-full.json', 'n8n/workflows/ai-reply-check.json',
-    'n8n/workflows/response-time-alert.json', 'make/workflows/message-check-light.blueprint.json', 'make/workflows/message-check-light.interface.json'];
+    'n8n/workflows/response-time-alert.json', 'make/workflows/message-check-light.blueprint.json', 'make/workflows/message-check-light.interface.json',
+    'n8n/workflows/call-message-check-light.json', 'n8n/workflows/call-message-check-full.json'];
   for (const f of files) {
     const text = read(f), wf = JSON.parse(text);
     for (const n of wf.nodes || []) assert.ok(!('credentials' in n), `${f}: ${n.name} carries a credential`);

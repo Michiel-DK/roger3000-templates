@@ -43,6 +43,15 @@ What happens on bad input:
 - A bad setting is only found when the leads tab has rows.
 - An empty `leads` tab ends the run quietly, with no error and no message.
 
+## Trying it without the accounts
+
+You cannot. The workflow has no Manual Trigger and no example data: it starts on its schedule and reads your sheet. Imported with no credentials, from the command line, on 10 Dec 2026 (Docker, no network, n8n 2.47.7, 2.49.7 and 3.4.1):
+- the file has no `id` field, so each import gets a new id; `n8n list:workflow` prints it (id, then name);
+- `n8n execute --id <that id>` stops with `Missing node to start execution` (exit 1);
+- `n8n publish:workflow --id=<that id>` stops with `Cannot publish workflow: 4 nodes have configuration issues`, one line per node: `Missing required credential: googleSheetsOAuth2Api` for **Read leads**, **Read alerted leads** and **Write report line**, and `Missing required credential: slackApi` for **Post to Slack**.
+
+What you can run without accounts is its counting code: the test command in the README runs this workflow's Code node on invented leads, without n8n.
+
 ## Not included
 
 - An escalation to a second person after a longer wait. Copy the Code, Slack and report nodes with a higher limit and a second report tab to add one.

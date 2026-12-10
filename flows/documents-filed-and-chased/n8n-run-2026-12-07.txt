@@ -1,5 +1,5 @@
-# n8n run of workflow.json, the file in this folder, on 2026-12-01.
-# file sha256 96e6955577c704d8f01150788f99f732e79a2e9c7c2b626a8e8f60844af164a0
+# n8n run of workflow.json, the file in this folder, on 2026-12-07.
+# file sha256 9b04657d1a19ccd816213879552072db76515f1be3b30496a27b8e27d12259b1
 # One throwaway Docker container per n8n version, with no network, a new user folder and n8n's default settings
 # (diagnostics and version notifications switched off):
 #   docker run --rm --network none -v <folder with the file>:/work:ro -w /tmp -e N8N_USER_FOLDER=/tmp/n8n-user -e N8N_DIAGNOSTICS_ENABLED=false -e N8N_VERSION_NOTIFICATIONS_ENABLED=false --entrypoint sh <image> -c 'n8n --version && n8n import:workflow --input=/work/workflow.json && n8n execute --id demoDocumentsFiledAndChased --rawOutput'
@@ -35,10 +35,15 @@ items out per node (one number per output; IF: true/false):
   Compose reminders (compose_reminder)   1
   One item per reminder (approve_reminder) 2
   A reminder to approve?                 2/0
-  Approve: dossier manager (approve_reminder, real) 2
-  Approved (approve_reminder, dummy)     2
-  Mail the client (send_reminder, real)  2
-  Reminder sent (send_reminder, dummy)   2
+  Loop: one reminder at a time (approve_reminder) 0/1 + 0/1 + 2/0
+  This reminder (approve_reminder)       1 + 1
+  Approve: dossier manager (approve_reminder, real) 1 + 1
+  Approved (approve_reminder, dummy)     1 + 1
+  Approved? (approve_reminder)           1/0 + 1/0
+  Approved: the reminder (approve_reminder) 1 + 1
+  Mail the client (send_reminder, real)  1 + 1
+  Reminder sent (send_reminder, dummy)   1 + 1
+  Reminder mailed (send_reminder)        1 + 1
   Back to one item (send_reminder)       1
   Log rows (log_rows)                    4
   A row to write?                        4/0
@@ -74,10 +79,15 @@ items out per node (one number per output; IF: true/false):
   Compose reminders (compose_reminder)   1
   One item per reminder (approve_reminder) 2
   A reminder to approve?                 2/0
-  Approve: dossier manager (approve_reminder, real) 2
-  Approved (approve_reminder, dummy)     2
-  Mail the client (send_reminder, real)  2
-  Reminder sent (send_reminder, dummy)   2
+  Loop: one reminder at a time (approve_reminder) 0/1 + 0/1 + 2/0
+  This reminder (approve_reminder)       1 + 1
+  Approve: dossier manager (approve_reminder, real) 1 + 1
+  Approved (approve_reminder, dummy)     1 + 1
+  Approved? (approve_reminder)           1/0 + 1/0
+  Approved: the reminder (approve_reminder) 1 + 1
+  Mail the client (send_reminder, real)  1 + 1
+  Reminder sent (send_reminder, dummy)   1 + 1
+  Reminder mailed (send_reminder)        1 + 1
   Back to one item (send_reminder)       1
   Log rows (log_rows)                    4
   A row to write?                        4/0
@@ -113,10 +123,15 @@ items out per node (one number per output; IF: true/false):
   Compose reminders (compose_reminder)   1
   One item per reminder (approve_reminder) 2
   A reminder to approve?                 2/0
-  Approve: dossier manager (approve_reminder, real) 2
-  Approved (approve_reminder, dummy)     2
-  Mail the client (send_reminder, real)  2
-  Reminder sent (send_reminder, dummy)   2
+  Loop: one reminder at a time (approve_reminder) 0/1 + 0/1 + 2/0
+  This reminder (approve_reminder)       1 + 1
+  Approve: dossier manager (approve_reminder, real) 1 + 1
+  Approved (approve_reminder, dummy)     1 + 1
+  Approved? (approve_reminder)           1/0 + 1/0
+  Approved: the reminder (approve_reminder) 1 + 1
+  Mail the client (send_reminder, real)  1 + 1
+  Reminder sent (send_reminder, dummy)   1 + 1
+  Reminder mailed (send_reminder)        1 + 1
   Back to one item (send_reminder)       1
   Log rows (log_rows)                    4
   A row to write?                        4/0

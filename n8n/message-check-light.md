@@ -73,6 +73,20 @@ Other n8n templates check AI answers too, some with a second model as judge; at 
 
 The Manual Trigger path runs three invented inputs through the same Settings and Code nodes: one passes, one has a wrong number (180), one names the wrong person. Delete the path once your own flow calls the workflow.
 
+**In the editor only.** Open the workflow and run **Try it: run by hand** (the **Execute workflow** button). The command line cannot run this path: `n8n execute --id msgCheckLight001` starts the workflow at **When called by another workflow**, with no input, and stops with `"message" is missing or empty: map it to the text to check. [item 0] [line 95]` (exit 1; seen on 10 Dec 2026 in n8n 2.47.7, 2.49.7 and 3.4.1).
+
+**From the command line, with the caller.** `n8n/workflows/call-message-check-light.json` is a second, small workflow: a Manual Trigger, the same three messages in a Code node, and an **Execute Workflow** node that calls this check by its id, `msgCheckLight001`, as your own flow would. From the top folder of this repository:
+
+```
+n8n import:workflow --input=n8n/workflows/message-check-light.json
+n8n import:workflow --input=n8n/workflows/call-message-check-light.json
+n8n publish:workflow --id=msgCheckLight001
+n8n start
+n8n execute --id callMsgCheckLight --rawOutput
+```
+
+The command line's publish is applied by a running n8n: start n8n once after `publish:workflow`, wait until it prints "Editor is now accessible", stop it, then run the caller. Without the publish, the caller stops with "Workflow is not active and cannot be executed." `--rawOutput` prints n8n's own log lines (database migrations, the task runner) before the JSON of the run: the JSON starts at the first line that begins with `{`, and the three answers are the items out of the last node, **Call the message check (light)**: the three lines below. On 10 Dec 2026 these five commands were run in Docker (the official `n8nio/n8n` image, no network, a new user folder) in n8n 2.47.7, 2.49.7 and 3.4.1, from a copy of this repository's files, and each gave those three lines. The editor's **Publish** button and **Execute workflow** button were not clicked.
+
 Run on 23 Nov 2026 in Docker, n8n 2.47.7 (the official `n8nio/n8n` image), with no network. Nothing in these runs says anything about n8n 3.0. A caller workflow (Manual Trigger, a Code node with the inputs, an Execute Workflow node with source "database" and this workflow's id) called the imported, unmodified workflow after it was published. The file here was rebuilt after that run: only its overview note and comments changed, and on 30 Nov 2026 it was imported again from the command line without an error (not run again). With the command line, `n8n publish:workflow` is applied only by a running n8n, so the run started n8n once after publishing. In the editor that is the **Publish** step of Setup; the editor button itself was not clicked here.
 
 One call with three messages (pass, a wrong figure, a missing name) gave:

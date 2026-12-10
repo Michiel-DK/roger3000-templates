@@ -20,6 +20,25 @@ Another workflow calls it (Execute Workflow Trigger) with `message` and `facts`.
 | `glossary` | every field label; only `fieldLabel` may appear |
 | `facts_give_reason` | `true` when the facts give a reason; then "because" and the like are allowed |
 
+**Required:** `numbers`, `people`, `glossary`, `actorIsPerson` and `fieldLabel`, and `actor` when `actorIsPerson` is `true`. A missing one stops the run with an error that names it (see "Bad input" below); `numbers: []`, `people: []` and `glossary: []` are allowed. `campaign`, `date` and `facts_give_reason` may be left out; without `date`, a figure of the date in the message (the 20 of "20 November") fails the numbers check. One `message` with its `facts`, the first of the three examples in the file and in the caller (it passes):
+
+```json
+{
+  "message": "Anna Lee raised the spending limit of Spring Sale from 120 to 150 euro on 20 November.",
+  "facts": {
+    "numbers": [120, 150],
+    "date": "2026-11-20",
+    "actor": "Anna Lee",
+    "actorIsPerson": true,
+    "people": ["Anna Lee", "Tom Berg"],
+    "campaign": "Spring Sale",
+    "fieldLabel": "spending limit",
+    "glossary": ["spending limit", "end date"],
+    "facts_give_reason": false
+  }
+}
+```
+
 **Settings** (one Edit Fields step) turns these and the message into ten fields. There is no `language` field: the template is English only, and the code fixes it to `en`. There is no field for agreed terms either: the code runs with an empty list (`allow: []`), so only the facts' own words (campaign, field, names) are masked before the jargon check.
 
 **Check the message** (one Code node) returns, per message:
@@ -78,7 +97,21 @@ Other n8n templates check AI answers too, some with a second model as judge; at 
 
 The Manual Trigger path runs three invented inputs through the same Settings and Code nodes: one passes, one has a wrong number (180), one uses platform jargon (CPA). Delete the path once your own flow calls the workflow.
 
-Run on 23 Nov 2026 in Docker, n8n 2.47.7 (the official `n8nio/n8n` image), `--network none`, by hand. Nothing in these runs says anything about n8n 3.0. Three runs; the first two print the three outputs below:
+**In the editor only.** Open the workflow and run **Try it: run by hand** (the **Execute workflow** button). The command line cannot run this path: `n8n execute --id msgCheckFull0001` starts the workflow at **When called by another workflow**, with no input, and stops with `"message" is missing or empty: map it to the text to check. [item 0] [line 251]` (exit 1; seen on 10 Dec 2026 in n8n 2.47.7, 2.49.7 and 3.4.1).
+
+**From the command line, with the caller.** `n8n/workflows/call-message-check-full.json` is a second, small workflow: a Manual Trigger, the same three messages in a Code node, and an **Execute Workflow** node that calls this check by its id, `msgCheckFull0001`, as your own flow would. From the top folder of this repository:
+
+```
+n8n import:workflow --input=n8n/workflows/message-check-full.json
+n8n import:workflow --input=n8n/workflows/call-message-check-full.json
+n8n publish:workflow --id=msgCheckFull0001
+n8n start
+n8n execute --id callMsgCheckFull --rawOutput
+```
+
+The command line's publish is applied by a running n8n: start n8n once after `publish:workflow`, wait until it prints "Editor is now accessible", stop it, then run the caller. Without the publish, the caller stops with "Workflow is not active and cannot be executed." `--rawOutput` prints n8n's own log lines (database migrations, the task runner) before the JSON of the run: the JSON starts at the first line that begins with `{`, and the three answers are the items out of the last node, **Call the message check (full)**: the three outputs below. On 10 Dec 2026 these five commands were run in Docker (the official `n8nio/n8n` image, no network, a new user folder) in n8n 2.47.7, 2.49.7 and 3.4.1, from a copy of this repository's files, and each gave those three outputs. The editor's **Publish** button and **Execute workflow** button were not clicked.
+
+The earlier runs were on 23 Nov 2026, in Docker, n8n 2.47.7 (the official `n8nio/n8n` image), `--network none`, by hand. Nothing in these runs says anything about n8n 3.0. Three runs; the first two print the three outputs below:
 
 - **The try-it path:** `n8n execute` starts this workflow at the Execute Workflow Trigger, not the Manual Trigger, so the run used a temporary copy without that trigger node (nothing else changed).
 - **Called by another workflow:** a throwaway caller (Manual Trigger, the same examples, an Execute Workflow node with the template JSON passed as a parameter) called the unmodified template. This route passes the JSON itself, which a user does not do.

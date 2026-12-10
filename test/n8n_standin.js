@@ -12,7 +12,10 @@
 //     data does not hold the merge forever: at the end of the run it runs with what it has, as n8n v1 does;
 //   - depth first: the nodes a node feeds run before anything queued earlier, top-left first on the canvas (n8n v1);
 //   - a node with several connections into one input runs once per batch that arrives (n8n v1); an empty output runs
-//     nothing after it.
+//     nothing after it;
+//   - Loop Over Items (splitInBatches version 3, no reset option): its first run keeps the items and puts the first batch
+//     (batchSize, default 1) on output 1 ("loop"); every later run adds its input to the items done and puts the next
+//     batch on output 1, or, with none left, every item done on output 0 ("done"), as n8n's Loop Over Items v3 does.
 // The result is every node's runs, each with its outputs, so a test can compare the counts with those of a real n8n run.
 const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
 
@@ -69,6 +72,7 @@ function run(wf, opts) {
   };
   const queue = [];
   const waiting = new Map(); // merge name -> { inputs: [] }
+  const loops = new Map(); // Loop Over Items name -> { left: [], done: [] }
   const deliver = (from, outputs) => {
     const conns = (wf.connections[from] || {}).main || [];
     const next = [];
@@ -103,7 +107,15 @@ function run(wf, opts) {
       if (!Array.isArray(r)) throw new Error(`stand-in: "${node.name}" returned ${typeof r}, not an array`);
       outputs = [r.map(x => (x && x.json ? { json: x.json } : { json: x }))];
     } else if (node.type === 'n8n-nodes-base.if') outputs = ifNode(node, items, out, $now);
-    else if (node.type === 'n8n-nodes-base.merge') {
+    else if (node.type === 'n8n-nodes-base.splitInBatches') {
+      if (node.typeVersion !== 3) throw new Error(`stand-in: Loop Over Items version ${node.typeVersion} is not modelled`);
+      if ((node.parameters.options || {}).reset) throw new Error('stand-in: Loop Over Items with reset is not modelled');
+      const size = node.parameters.batchSize === undefined ? 1 : node.parameters.batchSize;
+      let st = loops.get(node.name);
+      if (!st) { st = { left: items.slice(), done: [] }; loops.set(node.name, st); } else st.done.push(...items);
+      const next = st.left.splice(0, size);
+      outputs = next.length ? [[], next] : [st.done.slice(), []];
+    } else if (node.type === 'n8n-nodes-base.merge') {
       if (node.parameters.mode && node.parameters.mode !== 'append') throw new Error(`stand-in: Merge mode ${node.parameters.mode} is not modelled`);
       outputs = [inputs.flat().filter(Boolean)];
     } else throw new Error(`stand-in: node type ${node.type} ("${node.name}") is enabled and not modelled`);

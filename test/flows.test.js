@@ -6,7 +6,8 @@
 // checker pasted into "Check the reply" was last rebuilt); the first test requires the same counts from the stand-in.
 // The file as it is here ran in n8n too: flows/no-lead-left-waiting/n8n-run-<date>.txt is its record, checked below.
 // The quotes, documents and orders flows have no earlier run: their counts below are the ones n8n 2.47.7, 2.49.7 and 3.4.1
-// gave for each file as it is here, on 1 Dec 2026 (flows/<slug>/n8n-run-<date>.txt, checked below).
+// gave for each file as it is here, on 7 Dec 2026 (flows/<slug>/n8n-run-<date>.txt, checked below). The earlier record of each,
+// of 1 or 2 Dec 2026, is of the file before its approval took one item per click.
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
@@ -44,7 +45,7 @@ test('every node that reaches a real system is off, no node carries a credential
     const wf = load(slug);
     assert.strictEqual(wf.active, false);
     for (const n of wf.nodes) {
-      const ok = ['n8n-nodes-base.code', 'n8n-nodes-base.if', 'n8n-nodes-base.merge', 'n8n-nodes-base.manualTrigger', 'n8n-nodes-base.stickyNote'];
+      const ok = ['n8n-nodes-base.code', 'n8n-nodes-base.if', 'n8n-nodes-base.merge', 'n8n-nodes-base.splitInBatches', 'n8n-nodes-base.manualTrigger', 'n8n-nodes-base.stickyNote'];
       if (!n.disabled) assert.ok(ok.includes(n.type), `${slug}: "${n.name}" (${n.type}) is on`);
       assert.ok(!('credentials' in n), `${slug}: "${n.name}" carries a credential`);
       if (n.parameters.jsCode) assert.doesNotMatch(n.parameters.jsCode, /\brequire\s*\(/, `${slug}: "${n.name}"`);
@@ -145,20 +146,24 @@ test('leads: the counts do not depend on the day it runs (only the time stamps d
 });
 
 // ---- quotes out the same day ----
-// n8n 2.47.7, 2.49.7 and 3.4.1, 1 Dec 2026, Manual Trigger, every real node disabled: items out per node (IF: true/false)
+// n8n 2.47.7, 2.49.7 and 3.4.1, 7 Dec 2026, Manual Trigger, every real node disabled: items out per node (IF: true/false)
 const N8N_QUOTES = {
   'Run by hand': '1', 'Form store: new requests (read_requests, real)': '1', 'Read fixture: requests (read_requests, dummy)': '1',
   'Price list (read_prices, real)': '1', 'Read fixture: price list (read_prices, dummy)': '1', 'Quote log (read_log, real)': '1',
-  'Read fixture: quote log (read_log, dummy)': '1', 'Replies on sent quotes (read_replies, real)': '1', 'Read fixture: replies (read_replies, dummy)': '1',
-  'Four sources': '4', 'Sources answered? (sources_ok)': '1', 'Sources ok?': '1/0', 'Price the requests (price_lines)': '5',
-  'Due follow-ups (due_followups)': '1', 'Quotes and follow-ups': '6', 'Compose and check (compose)': '6', 'To the customer? (approve_send)': '3/3',
-  'The owner approves (approve_send, real)': '3', 'Simulated click (dummy)': '3', 'Approved and in line? (send)': '3/0',
-  'Mail the customer (send, real)': '3', 'Sent mail record (send, dummy)': '3', 'Owner gets the list (approve_send, real)': '3',
-  'Owner list record (approve_send, dummy)': '3', 'Replies to the log (due_followups)': '1', 'Jobs to book (book_job)': '1',
+  'Read fixture: quote log (read_log, dummy)': '1', 'Replies on sent quotes (read_replies, real)': '1',
+  'Read fixture: replies (read_replies, dummy)': '1', 'Four sources': '4', 'Sources answered? (sources_ok)': '1', 'Sources ok?': '1/0',
+  'Price the requests (price_lines)': '5', 'Due follow-ups (due_followups)': '1', 'Replies to the log (due_followups)': '1',
+  'Quotes and follow-ups': '6', 'Compose and check (compose)': '6', 'To the customer? (approve_send)': '3/3',
+  'The owner approves (approve_send, real)': '1 + 1 + 1', 'Simulated click (dummy)': '1 + 1 + 1', 'Approved and in line? (send)': '1/0 + 1/0 + 1/0',
+  'Mail the customer (send, real)': '1 + 1 + 1', 'Sent mail record (send, dummy)': '1 + 1 + 1', 'Owner gets the list (approve_send, real)': '3',
+  'Owner list record (approve_send, dummy)': '3', 'Everything that happened': '7', 'Quote rows (log_row)': '7',
+  'Quote log: write rows (log_row, real)': '7', 'Quote log record (log_row, dummy)': '7', 'Jobs to book (book_job)': '1',
   'Book the job (book_job, real)': '1', 'Calendar record (book_job, dummy)': '1', 'Event id to the log (book_job)': '1',
-  'Quote log: event id (book_job, real)': '1', 'Event id record (book_job, dummy)': '1', 'Everything that happened': '7',
-  'Quote rows (log_row)': '7', 'Quote log: write rows (log_row, real)': '7', 'Quote log record (log_row, dummy)': '7',
+  'Quote log: event id (book_job, real)': '1', 'Event id record (book_job, dummy)': '1',
+  'Loop: one quote at a time (approve_send)': '0/1 + 0/1 + 0/1 + 3/0', 'This quote (approve_send)': '1 + 1 + 1',
+  'Approved? (approve_send)': '1/0 + 1/0 + 1/0', 'Approved: checked again (approve_send)': '1 + 1 + 1', 'Quote mailed (send)': '1 + 1 + 1',
   'Every 15 minutes': '0', 'Stop alert text (stop_alert)': '0', 'Stop alert (stop_alert, real)': '0', 'Stop alert record (stop_alert, dummy)': '0',
+  'Declined: nothing sent (send)': '0',
 };
 
 test('quotes: the stand-in gives the item counts n8n gave, node by node', async () => {
@@ -167,7 +172,7 @@ test('quotes: the stand-in gives the item counts n8n gave, node by node', async 
 });
 
 test('quotes: the n8n run record names this file by its sha256 and states the counts above for every n8n version in it', () => {
-  sameRecord('quotes-out-same-day', N8N_QUOTES, 'Quote log record (log_row, dummy)');
+  sameRecord('quotes-out-same-day', N8N_QUOTES, 'Event id record (book_job, dummy)');
 });
 
 test('quotes: a request that cannot be priced goes to the owner only, at a fixed address; a customer gets mail only after the click', async () => {
@@ -180,7 +185,9 @@ test('quotes: a request that cannot be priced goes to the owner only, at a fixed
   const toOwner = items(runs, 'Owner list record (approve_send, dummy)').map(i => i.quote_id).sort();
   assert.deepStrictEqual(toOwner, ['Q-3102', 'Q-3103', 'Q-3104']);
   const sent = items(runs, 'Sent mail record (send, dummy)');
-  const clicked = items(runs, 'Simulated click (dummy)').filter(i => i.send).map(i => i.quote_id).sort();
+  // the click answers { data: { approved } } with no quote in it; the quote after the click is taken back by name
+  assert.ok(items(runs, 'Simulated click (dummy)').every(i => i.data && i.data.approved === true && !('quote_id' in i)));
+  const clicked = items(runs, 'Approved: checked again (approve_send)').filter(i => i.send).map(i => i.quote_id).sort();
   assert.deepStrictEqual(sent.map(s => s.quote_id).sort(), clicked);
   for (const s of sent) { assert.ok(!toOwner.includes(s.quote_id), `${s.quote_id} went to a customer`); assert.notStrictEqual(s.mail.to, owner); checked++; }
 });
@@ -203,20 +210,23 @@ test('quotes: the counts do not depend on the day it runs (the example run date 
 });
 
 // ---- documents filed, and who is late ----
-// n8n 2.47.7, 2.49.7 and 3.4.1, 1 Dec 2026, Manual Trigger, every real node disabled: items out per node (IF: true/false)
+// n8n 2.47.7, 2.49.7 and 3.4.1, 7 Dec 2026, Manual Trigger, every real node disabled: items out per node (IF: true/false)
 const N8N_DOCS = {
   'Run by hand': '1', 'Upload inbox (read_uploads, real)': '1', 'Read fixture: uploads (read_uploads, dummy)': '1',
   'CRM contacts (read_crm, real)': '1', 'Read fixture: CRM contacts (read_crm, dummy)': '1', 'Request log (read_request_log, real)': '1',
-  'Read fixture: request log (read_request_log, dummy)': '1', 'Own log (read_own_log, real)': '1', 'Read fixture: own log (read_own_log, dummy)': '1',
-  'Four sources': '4', 'Sources answered? (sources_ok)': '1', 'Sources ok?': '1/0', 'File plan (file_plan)': '1', 'Files to file (file_upload)': '2',
-  'File in client folder (file_upload, real)': '2', 'Filed (file_upload, dummy)': '2', 'Notes for not filed (not_filed_note)': '2',
-  'Note to dossier manager (not_filed_note, real)': '2', 'Note sent (not_filed_note, dummy)': '2', 'Who is late (who_late)': '1',
-  'Compose reminders (compose_reminder)': '1', 'One item per reminder (approve_reminder)': '2', 'A reminder to approve?': '2/0',
-  'Approve: dossier manager (approve_reminder, real)': '2', 'Approved (approve_reminder, dummy)': '2', 'Mail the client (send_reminder, real)': '2',
-  'Reminder sent (send_reminder, dummy)': '2', 'Back to one item (send_reminder)': '1', 'Log rows (log_rows)': '4', 'A row to write?': '4/0',
-  'Own log rows (log_rows, real)': '4', 'Log rows written (log_rows, dummy)': '4', 'Reconcile (reconcile)': '1', 'Anything to alert?': '0/1',
-  'Every day 08:00': '0', 'Stop alert text (stop_alert)': '0', 'Stop alert (stop_alert, real)': '0', 'Stop alert sent (stop_alert, dummy)': '0',
-  'Alert (missing_alert, real)': '0', 'Alert sent (missing_alert, dummy)': '0',
+  'Read fixture: request log (read_request_log, dummy)': '1', 'Own log (read_own_log, real)': '1',
+  'Read fixture: own log (read_own_log, dummy)': '1', 'Four sources': '4', 'Sources answered? (sources_ok)': '1', 'Sources ok?': '1/0',
+  'File plan (file_plan)': '1', 'Files to file (file_upload)': '2', 'File in client folder (file_upload, real)': '2',
+  'Filed (file_upload, dummy)': '2', 'Notes for not filed (not_filed_note)': '2', 'Note to dossier manager (not_filed_note, real)': '2',
+  'Note sent (not_filed_note, dummy)': '2', 'Who is late (who_late)': '1', 'Compose reminders (compose_reminder)': '1',
+  'One item per reminder (approve_reminder)': '2', 'A reminder to approve?': '2/0', 'Approve: dossier manager (approve_reminder, real)': '1 + 1',
+  'Approved (approve_reminder, dummy)': '1 + 1', 'Mail the client (send_reminder, real)': '1 + 1', 'Reminder sent (send_reminder, dummy)': '1 + 1',
+  'Back to one item (send_reminder)': '1', 'Log rows (log_rows)': '4', 'Own log rows (log_rows, real)': '4', 'A row to write?': '4/0',
+  'Log rows written (log_rows, dummy)': '4', 'Reconcile (reconcile)': '1', 'Anything to alert?': '0/1', 'Approved? (approve_reminder)': '1/0 + 1/0',
+  'Loop: one reminder at a time (approve_reminder)': '0/1 + 0/1 + 2/0', 'This reminder (approve_reminder)': '1 + 1',
+  'Approved: the reminder (approve_reminder)': '1 + 1', 'Reminder mailed (send_reminder)': '1 + 1', 'Every day 08:00': '0',
+  'Stop alert text (stop_alert)': '0', 'Stop alert (stop_alert, real)': '0', 'Stop alert sent (stop_alert, dummy)': '0',
+  'Alert (missing_alert, real)': '0', 'Alert sent (missing_alert, dummy)': '0', 'Declined: nothing sent': '0',
 };
 
 test('documents: the stand-in gives the item counts n8n gave, node by node', async () => {
@@ -253,7 +263,8 @@ test('documents: a reminder only for a request 6 days old or more, not reminded 
     'Demo Bakery 2026-10': 'late 8 days / ready', 'Demo Bikes 2026-10': 'answered / none', 'Demo Hair Salon 2026-10': 'complete / none',
     'Demo Print Shop 2026-10': 'late 9 days / ready', 'Demo Dentist 2026-Q4': 'late 5 days / follow-up', 'Demo Dentist 2026-Q3': 'late 15 days / already reminded',
   });
-  const approved = items(runs, 'Approved (approve_reminder, dummy)').filter(a => a.send === true).map(a => a.administration_id);
+  assert.ok(items(runs, 'Approved (approve_reminder, dummy)').every(a => a.data && a.data.approved === true && !('administration_id' in a)));
+  const approved = items(runs, 'Approved: the reminder (approve_reminder)').filter(a => a.send === true).map(a => a.administration_id);
   const sent = items(runs, 'Reminder sent (send_reminder, dummy)');
   assert.deepStrictEqual(sent.map(r => r.administration_id), ['ADM-1001', 'ADM-1004']);
   assert.deepStrictEqual(sent.map(r => r.administration_id), approved, 'a reminder goes out only after its click');
@@ -279,14 +290,17 @@ test('documents: the counts do not depend on the day it runs (the example run da
 });
 
 // ---- orders in, without retyping ----
-// n8n 2.47.7, 2.49.7 and 3.4.1, 1 Dec 2026, Manual Trigger, every real node disabled (the model too): items out per node
+// n8n 2.47.7, 2.49.7 and 3.4.1, 7 Dec 2026, Manual Trigger, every real node disabled (the model too): items out per node
 const N8N_ORDERS = {
   'Run by hand': '1', 'Read fixture: order emails (read_email, dummy)': '6', 'Numbers out of the text (remove_numbers)': '6',
-  'Claude copies the fields (read_fields, real model step)': '6', 'Claude copies the fields (read_fields, dummy)': '6', 'Check the words (check_words)': '6',
-  'Fixed forms (normalise)': '6', 'Check the review line (check_line)': '6', 'Complaint words (person_first)': '6', 'Approval text (approve_fields)': '6',
-  'Sales owner approves (approve_fields)': '6', 'Simulated click (approve_fields, dummy)': '6', 'Review rows (write_review)': '7',
-  'Review table: add rows (write_review, real)': '7', 'Review table rows (write_review, dummy)': '7',
-  'Order email arrives (read_email, real)': '0', 'Claude Haiku 5.5': '0',
+  'Claude copies the fields (read_fields, real model step)': '6', 'Claude copies the fields (read_fields, dummy)': '6',
+  'Check the words (check_words)': '6', 'Fixed forms (normalise)': '6', 'Check the review line (check_line)': '6',
+  'Complaint words (person_first)': '6', 'Approval text (approve_fields)': '6', 'Sales owner approves (approve_fields)': '1 + 1 + 1 + 1 + 1 + 1',
+  'Simulated click (approve_fields, dummy)': '1 + 1 + 1 + 1 + 1 + 1', 'Approved? (approve_fields)': '1/0 + 1/0 + 1/0 + 1/0 + 1/0 + 1/0',
+  'Review rows (write_review)': '1 + 1 + 2 + 1 + 1 + 1', 'Review table: add rows (write_review, real)': '7',
+  'Review table rows (write_review, dummy)': '7', 'Loop: one email at a time (approve_fields)': '0/1 + 0/1 + 0/1 + 0/1 + 0/1 + 0/1 + 7/0',
+  'This email (approve_fields)': '1 + 1 + 1 + 1 + 1 + 1', 'Rows to write (write_review)': '7', 'Order email arrives (read_email, real)': '0',
+  'Claude Haiku 5.5': '0', 'Declined: no row': '0',
 };
 
 test('orders: the stand-in gives the item counts n8n gave, node by node', async () => {
@@ -326,7 +340,11 @@ test('orders: the 7 rows the flow builds are the rows of the review table, each 
   assert.deepStrictEqual(row('Garden Tea House'), ['10 bags green tea |  | requested date | false']);
   assert.deepStrictEqual(row('Old Town Deli'), ['5 cases paper cups | 2026-12-08 |  | true']);
   assert.deepStrictEqual(built.filter(r => r.case_id === 'fx-03').map(r => r.customer), ['Marina Snack Bar', 'Marina Snack Bar Terrace']);
-  const clicked = new Set(items(runs, 'Simulated click (approve_fields, dummy)').filter(i => i.click && i.click.approved).map(i => i.case_id));
+  // one e-mail per click: round k of "This email" is the e-mail the k-th answer is about
+  const mails = runs['This email (approve_fields)'].map(r => r.outputs[0][0].json.case_id);
+  const answers = runs['Simulated click (approve_fields, dummy)'].map(r => r.outputs[0][0].json.data.approved);
+  assert.strictEqual(mails.length, answers.length);
+  const clicked = new Set(mails.filter((m, k) => answers[k] === true));
   for (const r of built) { assert.ok(clicked.has(r.case_id), `${r.case_id}: a row without a click`); checked++; }
   checked += 6;
 });

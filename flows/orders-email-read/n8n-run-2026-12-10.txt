@@ -1,5 +1,5 @@
-# n8n run of workflow.json, the file in this folder, on 2026-12-01.
-# file sha256 ac8045e41ef5dfdc12c71154b8c530a88ab51b2d6abd011a7eab697296933f46
+# n8n run of workflow.json, the file in this folder, on 2026-12-10.
+# file sha256 f8b950672d246d38dbda55eaeec5db092dff18c2b6db7a5ab7f55d311bab3ec2
 # One throwaway Docker container per n8n version, with no network, a new user folder and n8n's default settings
 # (diagnostics and version notifications switched off):
 #   docker run --rm --network none -v <folder with the file>:/work:ro -w /tmp -e N8N_USER_FOLDER=/tmp/n8n-user -e N8N_DIAGNOSTICS_ENABLED=false -e N8N_VERSION_NOTIFICATIONS_ENABLED=false --entrypoint sh <image> -c 'n8n --version && n8n import:workflow --input=/work/workflow.json && n8n execute --id demoOrdersEmailRead --rawOutput'
@@ -22,9 +22,13 @@ items out per node (one number per output; IF: true/false):
   Check the review line (check_line)     6
   Complaint words (person_first)         6
   Approval text (approve_fields)         6
-  Sales owner approves (approve_fields)  6
-  Simulated click (approve_fields, dummy) 6
-  Review rows (write_review)             7
+  Loop: one email at a time (approve_fields) 0/1 + 0/1 + 0/1 + 0/1 + 0/1 + 0/1 + 7/0
+  This email (approve_fields)            1 + 1 + 1 + 1 + 1 + 1
+  Sales owner approves (approve_fields)  1 + 1 + 1 + 1 + 1 + 1
+  Simulated click (approve_fields, dummy) 1 + 1 + 1 + 1 + 1 + 1
+  Approved? (approve_fields)             1/0 + 1/0 + 1/0 + 1/0 + 1/0 + 1/0
+  Review rows (write_review)             1 + 1 + 2 + 1 + 1 + 1
+  Rows to write (write_review)           7
   Review table: add rows (write_review, real) 7
   Review table rows (write_review, dummy) 7
 
@@ -42,9 +46,13 @@ items out per node (one number per output; IF: true/false):
   Check the review line (check_line)     6
   Complaint words (person_first)         6
   Approval text (approve_fields)         6
-  Sales owner approves (approve_fields)  6
-  Simulated click (approve_fields, dummy) 6
-  Review rows (write_review)             7
+  Loop: one email at a time (approve_fields) 0/1 + 0/1 + 0/1 + 0/1 + 0/1 + 0/1 + 7/0
+  This email (approve_fields)            1 + 1 + 1 + 1 + 1 + 1
+  Sales owner approves (approve_fields)  1 + 1 + 1 + 1 + 1 + 1
+  Simulated click (approve_fields, dummy) 1 + 1 + 1 + 1 + 1 + 1
+  Approved? (approve_fields)             1/0 + 1/0 + 1/0 + 1/0 + 1/0 + 1/0
+  Review rows (write_review)             1 + 1 + 2 + 1 + 1 + 1
+  Rows to write (write_review)           7
   Review table: add rows (write_review, real) 7
   Review table rows (write_review, dummy) 7
 
@@ -62,8 +70,12 @@ items out per node (one number per output; IF: true/false):
   Check the review line (check_line)     6
   Complaint words (person_first)         6
   Approval text (approve_fields)         6
-  Sales owner approves (approve_fields)  6
-  Simulated click (approve_fields, dummy) 6
-  Review rows (write_review)             7
+  Loop: one email at a time (approve_fields) 0/1 + 0/1 + 0/1 + 0/1 + 0/1 + 0/1 + 7/0
+  This email (approve_fields)            1 + 1 + 1 + 1 + 1 + 1
+  Sales owner approves (approve_fields)  1 + 1 + 1 + 1 + 1 + 1
+  Simulated click (approve_fields, dummy) 1 + 1 + 1 + 1 + 1 + 1
+  Approved? (approve_fields)             1/0 + 1/0 + 1/0 + 1/0 + 1/0 + 1/0
+  Review rows (write_review)             1 + 1 + 2 + 1 + 1 + 1
+  Rows to write (write_review)           7
   Review table: add rows (write_review, real) 7
   Review table rows (write_review, dummy) 7

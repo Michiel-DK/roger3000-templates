@@ -30,6 +30,7 @@ Every name, e-mail address (`example.com`), administration id and amount in the 
    - **Import from URL**: paste the link of the raw file (the **Raw** button on the file's page on GitHub);
    - or open the file, copy all of it, and paste it on the empty canvas.
 2. Run the workflow from its Manual Trigger (the **Execute workflow** button at the bottom of the editor). Every step runs on the invented data, and nothing leaves n8n. Open a dummy node to see what would have been sent or written.
+3. Or from the command line, in this folder: `n8n import:workflow --input=workflow.json`, then `n8n execute --id demoDocumentsFiledAndChased --rawOutput`. `demoDocumentsFiledAndChased` is the file's own `id`, so the import keeps it. `--rawOutput` prints n8n's own log lines (database migrations, the task runner) before the JSON of the run: the JSON starts at the first line that begins with `{`. The exact Docker command of our runs is at the top of [`n8n-run-2026-12-07.txt`](n8n-run-2026-12-07.txt).
 
 The menu and button names above are the ones n8n's documentation uses (read 30 Nov 2026). The runs in this repository imported the file from the command line, so the clicks themselves were not tried.
 
@@ -47,9 +48,9 @@ The real nodes need these accounts. None is in the file: n8n asks for a credenti
 | Stop alert, Alert (Slack) | Slack (API token or OAuth2) | the channel (`#demo-bookkeeping-alerts` in the file) |
 | Note to dossier manager, Approve: dossier manager, Mail the client (Send Email) | SMTP | the office sender (`requests@example.com`, in the approval node and in `CONFIG` at the top of the Code nodes) and the office inbox (`office@example.com`, in `CONFIG`). The approval goes to the client's dossier manager and the reminder comes from that dossier manager, both read from the CRM. The approval node uses "Send and Wait"; its parameter names were not run against a mailbox |
 
-To switch a step to real: enable the real node, disable the dummy beside it, and fill in its settings. **For most steps that is not enough.** A real node's answer replaces the item, and the Code node after it reads the shape the dummy returns: the four reads need their answers shaped into what the dummies return, and the approval click and the mail server's reply have to be paired back with the reminder they belong to. None of that is built. The filing rules, the late rule and the reminder text are plain JavaScript in the Code nodes. The office name that signs every reminder, its addresses and the follow-up day (`followUpDay`) are in `CONFIG` at the top of each Code node that holds the flow's code: change them in every one.
+To switch a step to real: enable the real node, disable the dummy beside it, and fill in its settings. **For most steps that is not enough.** A real node's answer replaces the item, and the Code node after it reads the shape the dummy returns: the four reads need their answers shaped into what the dummies return, and that is not built. The approval click is: one reminder per click, its answer read at `data.approved`, the reminder taken back by name. A Send and Wait node sends one approval message and hands on one answer, `{ data: { approved, respondedAt } }`, however many items come in, and the items are not in it; so "Loop: one reminder at a time" puts one in per click, the "Approved?" check reads `data.approved`, and the node after it takes the item back by name. The filing rules, the late rule and the reminder text are plain JavaScript in the Code nodes. The office name that signs every reminder, its addresses and the follow-up day (`followUpDay`) are in `CONFIG` at the top of each Code node that holds the flow's code: change them in every one.
 
-**Do not enable "Mail the client" as the file stands.** The decline branch of the approval node is not built, and there is no step that sends only approved reminders: with the real nodes on, a reminder the dossier manager declined would still go to the client. The note on that node says the same.
+A reminder the dossier manager declines goes to "Declined: nothing sent" and is not mailed. With the approval node on, one approve and one decline were run on a copy of this flow in n8n 2.47.7, against a test mail server on a closed network: the approved reminders reached "Mail the client", the declined ones did not. That was not this file, and not a real mailbox.
 
 ## Measured figures
 
@@ -63,12 +64,12 @@ All on invented data. The expected answers were written by the person who built 
 
 The held-back set was run once, after the build, and nothing was changed after it. It is not fully blind: the builder saw its expected answers while building. These examples and their answers are not in this repository.
 
-**This file in n8n.** On 1 Dec 2026 `workflow.json`, as it is in this folder, was imported from the command line (`n8n import:workflow`) and run from its Manual Trigger (`n8n execute`) in n8n 2.47.7, 2.49.7 and 3.4.1: one Docker container per version, with no network, a new user folder and n8n's default settings (diagnostics and version notifications switched off). Each run finished with status success and gave the same item count from every node:
+**This file in n8n.** On 7 Dec 2026 `workflow.json`, as it is in this folder, was imported from the command line (`n8n import:workflow`) and run from its Manual Trigger (`n8n execute`) in n8n 2.47.7, 2.49.7 and 3.4.1: one Docker container per version, with no network, a new user folder and n8n's default settings (diagnostics and version notifications switched off). Each run finished with status success and gave the same item count from every node:
 - 2 uploads filed, 2 notes for uploads not filed;
-- 2 reminders through the approval (the click is simulated) and to the client;
+- 2 reminders through the approval, one per click (the click is simulated), and to the client;
 - 4 rows to the flow's own log; no alert.
 
-The record is [`n8n-run-2026-12-01.txt`](n8n-run-2026-12-01.txt). It names the file by its sha256, and a test in `test/flows.test.js` fails when the file here is no longer that file.
+The record is [`n8n-run-2026-12-07.txt`](n8n-run-2026-12-07.txt). It names the file by its sha256, and a test in `test/flows.test.js` fails when the file here is no longer that file.
 
 [`../../test/flows.test.js`](../../test/flows.test.js) runs this file in a stand-in for n8n (`test/n8n_standin.js`, which is not n8n). It requires the same item count from every node as that n8n run. It also checks that:
 - each upload ends filed, not filed, or not known, as listed above, and the one filed the day before is not filed again;
@@ -79,7 +80,7 @@ The record is [`n8n-run-2026-12-01.txt`](n8n-run-2026-12-01.txt). It names the f
 ## What was not checked
 
 - No upload inbox, CRM, Google Sheet, Drive folder, mailbox or Slack workspace was reached. The parameter names of the Google Sheets, Google Drive and Send and Wait nodes were not read from the installed nodes.
-- The approval click is simulated, and approves every reminder as composed. **The edit form and the decline branch of the approval node are not built** (see "Do not enable" above). No mail reached a client.
+- In this file the approval click is simulated, and approves every reminder as composed; a decline did not run in this file. **The edit form of the approval node is not built.** No mail reached a client.
 - **The stop branch and the end-of-run alert did not run in n8n**: in the example every source answers and every row reaches an end status. They were checked only outside n8n, by tests that are not in this repository.
 - **The file was imported from the command line, not through the editor.** The **Import from File** menu, a paste on the canvas and the **Execute workflow** button were not clicked.
 - In n8n 3 only version 3.4.1 was tried, and only this example run, in which every node that reaches a real system is disabled. No such node ran in any n8n version.

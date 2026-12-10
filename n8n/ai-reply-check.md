@@ -22,7 +22,7 @@ The model only writes text. The code decides what is sent.
 ## Setup
 
 1. Import the JSON. Add the two credentials.
-2. In **Settings**, set `send_channel` and `person_channel` (channel names such as `#client-replies`, or channel ids).
+2. In **Settings**, set `send_channel` and `person_channel` (channel names such as `#client-replies`, or channel ids). The file holds `#client-replies` and `#replies-to-check`: examples, replace them with your own channels.
 3. Click **Execute workflow**: the six examples run. The pass and fail outcomes depend on what the model writes; see "Our runs" below.
 4. For real requests, replace **Start: run by hand**, **Example requests** and **Request and facts** with a Webhook or Form trigger and one Edit Fields node named **Request and facts**. It must output `request` (the client's text) and `facts`, as in the examples:
 

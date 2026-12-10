@@ -1,0 +1,125 @@
+{
+  "id": "callMsgCheckFull",
+  "name": "Call the message check (full), three examples",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "content": "### Calls \"Check an AI message against its facts (full, no model)\"\nThis workflow calls the message check (full) by its id, `msgCheckFull0001`, with three invented messages, and shows the check's answer for each.\n\nImport the check first, and **publish** it: a check that is not published fails with \"Workflow is not active and cannot be executed\". Then run this workflow by hand.\n\nIn your own flow, copy the last node: it sends `message` and `facts` to the check and returns `pass` (and `failed`, `facts_line` on a fail).",
+        "height": 300,
+        "width": 460
+      },
+      "id": "cc-note",
+      "name": "Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -340
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "cc-1",
+      "name": "Run by hand",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Three invented messages, each with its facts: the same three as the check's own \"Try it\" path.\n// Replace them with yours, or connect your own step in place of this node.\nreturn [\n  {\n    \"message\": \"Anna Lee raised the spending limit of Spring Sale from 120 to 150 euro on 20 November.\",\n    \"facts\": {\n      \"numbers\": [\n        120,\n        150\n      ],\n      \"date\": \"2026-11-20\",\n      \"actor\": \"Anna Lee\",\n      \"actorIsPerson\": true,\n      \"people\": [\n        \"Anna Lee\",\n        \"Tom Berg\"\n      ],\n      \"campaign\": \"Spring Sale\",\n      \"fieldLabel\": \"spending limit\",\n      \"glossary\": [\n        \"spending limit\",\n        \"end date\"\n      ],\n      \"facts_give_reason\": false\n    }\n  },\n  {\n    \"message\": \"Anna Lee raised the spending limit of Spring Sale from 120 to 180 euro on 20 November.\",\n    \"facts\": {\n      \"numbers\": [\n        120,\n        150\n      ],\n      \"date\": \"2026-11-20\",\n      \"actor\": \"Anna Lee\",\n      \"actorIsPerson\": true,\n      \"people\": [\n        \"Anna Lee\",\n        \"Tom Berg\"\n      ],\n      \"campaign\": \"Spring Sale\",\n      \"fieldLabel\": \"spending limit\",\n      \"glossary\": [\n        \"spending limit\",\n        \"end date\"\n      ],\n      \"facts_give_reason\": false\n    }\n  },\n  {\n    \"message\": \"Anna Lee raised the spending limit of Spring Sale from 120 to 150 euro on 20 November, with a lower CPA.\",\n    \"facts\": {\n      \"numbers\": [\n        120,\n        150\n      ],\n      \"date\": \"2026-11-20\",\n      \"actor\": \"Anna Lee\",\n      \"actorIsPerson\": true,\n      \"people\": [\n        \"Anna Lee\",\n        \"Tom Berg\"\n      ],\n      \"campaign\": \"Spring Sale\",\n      \"fieldLabel\": \"spending limit\",\n      \"glossary\": [\n        \"spending limit\",\n        \"end date\"\n      ],\n      \"facts_give_reason\": false\n    }\n  }\n].map(e => ({ json: e }));\n"
+      },
+      "id": "cc-2",
+      "name": "Three messages and their facts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "msgCheckFull0001"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "message": "={{ $json.message }}",
+            "facts": "={{ $json.facts }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "facts",
+              "displayName": "facts",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "id": "cc-3",
+      "name": "Call the message check (full)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        440,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Run by hand": {
+      "main": [
+        [
+          {
+            "node": "Three messages and their facts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Three messages and their facts": {
+      "main": [
+        [
+          {
+            "node": "Call the message check (full)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": []
+}
