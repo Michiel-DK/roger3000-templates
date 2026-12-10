@@ -63,7 +63,7 @@ What you can run without accounts is its counting code: the test command in the 
 ## Not tested
 
 - **No real Google Sheet was read, and no real Slack message was sent.** The n8n runs used a copy of the workflow (not this file) in which the three Google Sheets nodes and the Slack node were replaced by Code nodes. Those Code nodes returned rows in the shape the Google Sheets node returns, with the times as serial numbers. A real run needs your own Google and Slack accounts.
-- This exact file was imported into n8n 2.47.7 (Docker, no network, from the command line) on 30 Nov 2026 without an error. It was not run there, because it needs your accounts.
+- This exact file was imported into n8n 2.47.7 (Docker, no network, from the command line) on 30 Nov 2026 without an error, and into n8n 2.47.7, 2.49.7 and 3.4.1 on 10 Dec 2026 (see "Trying it without the accounts" above). It was not run, because it needs your accounts.
 - Tested on n8n 2.47.7 (Docker, no network) with that copy:
   - one lead under the limit: no alert;
   - one lead over the limit: one alert and one report line;

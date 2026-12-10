@@ -24,7 +24,7 @@ The model only writes text. The code decides what is sent.
 1. Import the JSON. Add the two credentials.
 2. In **Settings**, set `send_channel` and `person_channel` (channel names such as `#client-replies`, or channel ids). The file holds `#client-replies` and `#replies-to-check`: examples, replace them with your own channels.
 3. Click **Execute workflow**: the six examples run. The pass and fail outcomes depend on what the model writes; see "Our runs" below.
-4. For real requests, replace **Start: run by hand**, **Example requests** and **Request and facts** with a Webhook or Form trigger and one Edit Fields node named **Request and facts**. It must output `request` (the client's text) and `facts`, as in the examples:
+4. For real requests, replace **Start: run by hand**, **Example requests** and **Request and facts** with a Webhook or Form trigger and one new Edit Fields node that you name **Request and facts** (in the file that name is on a Split Out node, which you delete with the other two). It must output `request` (the client's text) and `facts`, as in the examples:
 
 | facts field | what |
 |---|---|
@@ -99,7 +99,7 @@ The same copy also ran with hand-written replies in place of the model (one wron
 
 - **Real Slack.** No message was posted; the Slack nodes were replaced by sinks. The channel and text expressions were evaluated in n8n, the Slack API call was not.
 - A Webhook or Form trigger in place of the examples.
-- Any n8n version other than 2.47.7, and n8n 3.0.
+- A run in any n8n version other than 2.47.7, and in n8n 3. The file as it is here was imported, not run, into n8n 2.47.7, 2.49.7 and 3.4.1 on 10 Dec 2026 (Docker, no network, from the command line), without an error.
 - Other models than Claude Haiku 5.5, and more than 12 replies. Twelve replies are an example, not a rate.
 
 ## How it differs from similar templates
