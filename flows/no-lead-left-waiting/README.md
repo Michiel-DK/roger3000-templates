@@ -28,14 +28,16 @@ Every name, e-mail address (`example.com`, `example.org`, `example.net`) and pho
 
 ## Import
 
-1. In n8n, open a new workflow, then the **...** menu in the canvas header, and one of:
-   - **Import from File**: pick `workflow.json`;
-   - **Import from URL**: paste the link of the raw file (the **Raw** button on the file's page on GitHub);
-   - or open the file, copy all of it, and paste it on the empty canvas.
+1. In n8n, open a new workflow, then the **...** menu in the canvas header. The import item there depends on the version:
+   - n8n 2.47.7 and 2.49.7: **Import**, then **From file** (pick `workflow.json`) or **From URL** (paste the link of the raw file: the **Raw** button on the file's page on GitHub);
+   - n8n 3.4.1: **Import JSON**, then pick `workflow.json`. We found no item for importing from a URL in the 3.4.1 editor's text, so download the raw file first (the **Raw** button on the file's page on GitHub);
+   - in any of the three: open the file, copy all of it, and paste it on the empty canvas.
+
+   If a box titled "Importing this from an AI tool?" (after a paste: "Pasting this from an AI tool?") opens, choose **Skip**.
 2. Run the workflow from its Manual Trigger (the **Execute workflow** button at the bottom of the editor). Every step runs on the invented data, and nothing leaves n8n. Open a dummy node to see what would have been sent or written.
 3. Or from the command line, in this folder: `n8n import:workflow --input=workflow.json`, then `n8n execute --id demoNoLeadLeftWaiting --rawOutput`. `demoNoLeadLeftWaiting` is the file's own `id`, so the import keeps it. `--rawOutput` prints n8n's own log lines (database migrations, the task runner) before the JSON of the run: the JSON starts at the first line that begins with `{`. The exact Docker command of our runs is at the top of [`n8n-run-2026-12-10.txt`](n8n-run-2026-12-10.txt).
 
-The menu and button names above are the ones n8n's documentation uses (read 30 Nov 2026). The runs in this repository imported the file from the command line, so the clicks themselves were not tried.
+The menu, box and button names above are the editor's own English text in n8n 2.47.7, 2.49.7 and 3.4.1, read from each version's Docker image on 11 Dec 2026. The runs in this repository imported the file from the command line, so the clicks themselves were not tried in those runs.
 
 ## Accounts and settings for a real run
 
@@ -75,7 +77,7 @@ The one tuning miss of the first build was a message asking for a refund. "refun
 - 7 with no draft: 3 complaints, 2 without an e-mail address, 2 with no routing row;
 - 24 approval requests (the click is simulated): 20 to an owner and 4 to the needs-a-look channel (the 2 without an e-mail address and the 2 with no routing row). 17 of the 24 carry a reply; then 17 mails and 17 activities.
 
-**This file in n8n.** On 10 Dec 2026 `workflow.json`, as it is in this folder, was imported from the command line (`n8n import:workflow`) and run from its Manual Trigger (`n8n execute`) in n8n 2.47.7, 2.49.7 and 3.4.1: one Docker container per version, with no network, a new user folder and n8n's default settings (diagnostics and version notifications switched off). Each run finished with status success and gave the same item count from every node that gave items as the 27 Nov and 1 Dec runs. The record is [`n8n-run-2026-12-10.txt`](n8n-run-2026-12-10.txt). (Since 1 Dec only the number-removal step pasted into the flow changed: a Belgian VAT number after its label is removed, and the card search restarts after a run of digits that is not a card.) It names the file by its sha256, and a test in `test/flows.test.js` fails when the file here is no longer that file.
+**This file in n8n.** On 10 Dec 2026 `workflow.json`, as it is in this folder, was imported from the command line (`n8n import:workflow`) and run from its Manual Trigger (`n8n execute`) in n8n 2.47.7, 2.49.7 and 3.4.1: one Docker container per version, with no network, a new user folder and n8n's default settings (diagnostics and version notifications switched off). Each run finished with status success and gave the same item count from every node that gave items as the 27 Nov and 1 Dec runs. The record is [`n8n-run-2026-12-10.txt`](n8n-run-2026-12-10.txt). (Since 1 Dec only the number-removal step pasted into the flow changed: a Belgian VAT number after its label is removed, and the card search restarts after a run of digits that is not a card; re-run on 10 Dec after the step also removes a card written as one unbroken run of digits right after a trip number.) It names the file by its sha256, and a test in `test/flows.test.js` fails when the file here is no longer that file.
 
 [`../../test/flows.test.js`](../../test/flows.test.js) runs this file in a stand-in for n8n (`test/n8n_standin.js`, which is not n8n). It requires the same item count from every node as that n8n run. It also checks that:
 - no card or bank number from the example messages, and no phone field, reaches the model step;
@@ -89,7 +91,7 @@ The one tuning miss of the first build was a message asking for a refund. "refun
 - No CRM, Google Sheet, Slack workspace or mailbox was reached. The parameter names of the Slack, mail, Anthropic and Google Sheets nodes were not read from the installed nodes.
 - The approval click is simulated, and approves the draft as written. **Editing a draft, or writing a reply into an empty reply box, is not built:** the approval node has buttons only. The "edit or approve" wording in its request text and the empty reply box are where that step would go. No mail reached an enquirer.
 - The path where both drafts fail (an empty reply box) did not occur in the n8n run or in the tests here; it was checked only by a test outside n8n that is not in this repository.
-- **The file was imported from the command line, not through the editor.** The **Import from File** menu, a paste on the canvas and the **Execute workflow** button were not clicked. Between the 27 Nov run and this file, most of the comments in the Code nodes were taken out, the mail dummy was changed to pass the activity on (so that the CRM activity dummy shows it), and the checker code pasted into **Check the reply** changed: comments, two error texts the checks never reach, an entry and a branch for a second language this file never used, and two entries off its jargon list (they were not platform terms; no example reply holds either). The 18 reply drafts give the same results before and after, and the 1 Dec run of this file gave the same item counts as the 27 Nov run.
+- **The file was imported from the command line, not through the editor.** The editor's import menu item, a paste on the canvas and the **Execute workflow** button were not clicked. Between the 27 Nov run and this file, most of the comments in the Code nodes were taken out, the mail dummy was changed to pass the activity on (so that the CRM activity dummy shows it), and the checker code pasted into **Check the reply** changed: comments, two error texts the checks never reach, an entry and a branch for a second language this file never used, and two entries off its jargon list (they were not platform terms; no example reply holds either). The 18 reply drafts give the same results before and after, and the 1 Dec run of this file gave the same item counts as the 27 Nov run.
 - **An approve click on an empty reply box is not stopped.** **Approved with a reply?** reads only the click. In the example the simulated click never approves an empty box; with a real Slack node an owner could, and the flow has no branch for it.
 - In n8n 3 only version 3.4.1 was tried, and only this example run, in which every node that reaches a real system is disabled. No such node ran in any n8n version.
 

@@ -31,14 +31,16 @@ That is 7 orders from 6 e-mails. Every business, person and e-mail address (all 
 
 ## Import
 
-1. In n8n, open a new workflow, then the **...** menu in the canvas header, and one of:
-   - **Import from File**: pick `workflow.json`;
-   - **Import from URL**: paste the link of the raw file (the **Raw** button on the file's page on GitHub);
-   - or open the file, copy all of it, and paste it on the empty canvas.
+1. In n8n, open a new workflow, then the **...** menu in the canvas header. The import item there depends on the version:
+   - n8n 2.47.7 and 2.49.7: **Import**, then **From file** (pick `workflow.json`) or **From URL** (paste the link of the raw file: the **Raw** button on the file's page on GitHub);
+   - n8n 3.4.1: **Import JSON**, then pick `workflow.json`. We found no item for importing from a URL in the 3.4.1 editor's text, so download the raw file first (the **Raw** button on the file's page on GitHub);
+   - in any of the three: open the file, copy all of it, and paste it on the empty canvas.
+
+   If a box titled "Importing this from an AI tool?" (after a paste: "Pasting this from an AI tool?") opens, choose **Skip**.
 2. Run the workflow from its Manual Trigger (the **Execute workflow** button at the bottom of the editor). Every step runs on the invented data, and nothing leaves n8n. Open a dummy node to see what would have been sent or written.
 3. Or from the command line, in this folder: `n8n import:workflow --input=workflow.json`, then `n8n execute --id demoOrdersEmailRead --rawOutput`. `demoOrdersEmailRead` is the file's own `id`, so the import keeps it. `--rawOutput` prints n8n's own log lines (database migrations, the task runner) before the JSON of the run: the JSON starts at the first line that begins with `{`. The exact Docker command of our runs is at the top of [`n8n-run-2026-12-10.txt`](n8n-run-2026-12-10.txt).
 
-The menu and button names above are the ones n8n's documentation uses (read 30 Nov 2026). The runs in this repository imported the file from the command line, so the clicks themselves were not tried.
+The menu, box and button names above are the editor's own English text in n8n 2.47.7, 2.49.7 and 3.4.1, read from each version's Docker image on 11 Dec 2026. The runs in this repository imported the file from the command line, so the clicks themselves were not tried in those runs.
 
 ## Accounts and settings for a real run
 
@@ -66,7 +68,7 @@ All on invented data. The expected answers were written by the person who built 
 
 Between the two, the cap on the model's answer went from 400 to 800 output tokens: both two-order e-mails in the tuning set had been cut off at 400. The one tuning miss left is an e-mail that opens with a refund question: in 2 of 3 runs Claude wrote the customer as "none", and the flow answered "not known: customer" instead of the name. The held-back set ran twice, once after each build, and nothing was changed to fit it. A complaint word was flagged right in all 27. The copy that ran was built from the flow of that day; it is not this file byte for byte. These e-mails and their answers are not in this repository. 27 e-mails are an example, not a rate on real mail.
 
-**This file in n8n.** On 10 Dec 2026 `workflow.json`, as it is in this folder, was imported from the command line (`n8n import:workflow`) and run from its Manual Trigger (`n8n execute`) in n8n 2.47.7, 2.49.7 and 3.4.1: one Docker container per version, with no network, a new user folder and n8n's default settings (diagnostics and version notifications switched off). The model was not called (its node is disabled; the dummy answers). Each run finished with status success and gave the same item count from every node that gave items: 6 e-mails in, 6 through every check and the simulated click, one per click, and 7 review rows out, the same counts as the 7 Dec run (since then only the number-removal step pasted into the flow changed: a Belgian VAT number after its label is removed, and the card search restarts after a run of digits that is not a card).
+**This file in n8n.** On 10 Dec 2026 `workflow.json`, as it is in this folder, was imported from the command line (`n8n import:workflow`) and run from its Manual Trigger (`n8n execute`) in n8n 2.47.7, 2.49.7 and 3.4.1: one Docker container per version, with no network, a new user folder and n8n's default settings (diagnostics and version notifications switched off). The model was not called (its node is disabled; the dummy answers). Each run finished with status success and gave the same item count from every node that gave items: 6 e-mails in, 6 through every check and the simulated click, one per click, and 7 review rows out, the same counts as the 7 Dec run (since then only the number-removal step pasted into the flow changed: a Belgian VAT number after its label is removed, and the card search restarts after a run of digits that is not a card; re-run on 10 Dec after the step also removes a card written as one unbroken run of digits right after a trip number).
 
 The record is [`n8n-run-2026-12-10.txt`](n8n-run-2026-12-10.txt). It names the file by its sha256, and a test in `test/flows.test.js` fails when the file here is no longer that file.
 
@@ -81,7 +83,7 @@ The record is [`n8n-run-2026-12-10.txt`](n8n-run-2026-12-10.txt). It names the f
 - No mailbox, Slack workspace or Google Sheet was reached. The Slack and Google Sheets parameter names were not read from the installed nodes.
 - **In the run of this file, the model was not called.** The model's answers in it were written by hand. The runs with the model are the ones above, on a copy of the flow.
 - The approval click is simulated, and approves every order as read; a decline did not run in n8n. **The edit form is not built.** The Slack approval was not run with a real answer.
-- **The file was imported from the command line, not through the editor.** The **Import from File** menu, a paste on the canvas and the **Execute workflow** button were not clicked.
+- **The file was imported from the command line, not through the editor.** The editor's import menu item, a paste on the canvas and the **Execute workflow** button were not clicked.
 - In n8n 3 only version 3.4.1 was tried, and only this example run. No node that reaches a real system ran in any n8n version.
 
 ## What the checks do not catch

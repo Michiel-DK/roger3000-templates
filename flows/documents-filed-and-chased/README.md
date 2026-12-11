@@ -25,14 +25,16 @@ Every name, e-mail address (`example.com`), administration id and amount in the 
 
 ## Import
 
-1. In n8n, open a new workflow, then the **...** menu in the canvas header, and one of:
-   - **Import from File**: pick `workflow.json`;
-   - **Import from URL**: paste the link of the raw file (the **Raw** button on the file's page on GitHub);
-   - or open the file, copy all of it, and paste it on the empty canvas.
+1. In n8n, open a new workflow, then the **...** menu in the canvas header. The import item there depends on the version:
+   - n8n 2.47.7 and 2.49.7: **Import**, then **From file** (pick `workflow.json`) or **From URL** (paste the link of the raw file: the **Raw** button on the file's page on GitHub);
+   - n8n 3.4.1: **Import JSON**, then pick `workflow.json`. We found no item for importing from a URL in the 3.4.1 editor's text, so download the raw file first (the **Raw** button on the file's page on GitHub);
+   - in any of the three: open the file, copy all of it, and paste it on the empty canvas.
+
+   If a box titled "Importing this from an AI tool?" (after a paste: "Pasting this from an AI tool?") opens, choose **Skip**.
 2. Run the workflow from its Manual Trigger (the **Execute workflow** button at the bottom of the editor). Every step runs on the invented data, and nothing leaves n8n. Open a dummy node to see what would have been sent or written.
 3. Or from the command line, in this folder: `n8n import:workflow --input=workflow.json`, then `n8n execute --id demoDocumentsFiledAndChased --rawOutput`. `demoDocumentsFiledAndChased` is the file's own `id`, so the import keeps it. `--rawOutput` prints n8n's own log lines (database migrations, the task runner) before the JSON of the run: the JSON starts at the first line that begins with `{`. The exact Docker command of our runs is at the top of [`n8n-run-2026-12-07.txt`](n8n-run-2026-12-07.txt).
 
-The menu and button names above are the ones n8n's documentation uses (read 30 Nov 2026). The runs in this repository imported the file from the command line, so the clicks themselves were not tried.
+The menu, box and button names above are the editor's own English text in n8n 2.47.7, 2.49.7 and 3.4.1, read from each version's Docker image on 11 Dec 2026. The runs in this repository imported the file from the command line, so the clicks themselves were not tried in those runs.
 
 ## Accounts and settings for a real run
 
@@ -82,7 +84,7 @@ The record is [`n8n-run-2026-12-07.txt`](n8n-run-2026-12-07.txt). It names the f
 - No upload inbox, CRM, Google Sheet, Drive folder, mailbox or Slack workspace was reached. The parameter names of the Google Sheets, Google Drive and Send and Wait nodes were not read from the installed nodes.
 - In this file the approval click is simulated, and approves every reminder as composed; a decline did not run in this file. **The edit form of the approval node is not built.** No mail reached a client.
 - **The stop branch and the end-of-run alert did not run in n8n**: in the example every source answers and every row reaches an end status. They were checked only outside n8n, by tests that are not in this repository.
-- **The file was imported from the command line, not through the editor.** The **Import from File** menu, a paste on the canvas and the **Execute workflow** button were not clicked.
+- **The file was imported from the command line, not through the editor.** The editor's import menu item, a paste on the canvas and the **Execute workflow** button were not clicked.
 - In n8n 3 only version 3.4.1 was tried, and only this example run, in which every node that reaches a real system is disabled. No such node ran in any n8n version.
 - The request log is written by another workflow, which is not in this file. This flow reads it as it is and never writes it; the shape it expects is the one in the example data.
 
