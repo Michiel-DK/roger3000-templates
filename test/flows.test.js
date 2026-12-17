@@ -6,8 +6,9 @@
 // checker pasted into "Check the reply" was last rebuilt); the first test requires the same counts from the stand-in.
 // The file as it is here ran in n8n too: flows/no-lead-left-waiting/n8n-run-<date>.txt is its record, checked below.
 // The quotes, documents and orders flows have no earlier run: their counts below are the ones n8n 2.47.7, 2.49.7 and 3.4.1
-// gave for each file as it is here, on 7 Dec 2026 (flows/<slug>/n8n-run-<date>.txt, checked below). The earlier record of each,
-// of 1 or 2 Dec 2026, is of the file before its approval took one item per click.
+// gave on 7 Dec 2026, and gave again on 11 Dec 2026 for each file as it is here, after its nodes were moved apart on the canvas
+// (flows/<slug>/n8n-run-<date>.txt, the newest, checked below). The record of 1 or 2 Dec 2026 is of the file before its
+// approval took one item per click.
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');

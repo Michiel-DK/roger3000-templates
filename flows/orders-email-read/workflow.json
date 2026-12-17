@@ -203,7 +203,7 @@
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.3,
       "position": [
-        2400,
+        2880,
         300
       ],
       "parameters": {
@@ -232,7 +232,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2640,
+        3120,
         300
       ],
       "parameters": {
@@ -245,7 +245,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        2880,
+        3360,
         300
       ],
       "parameters": {
@@ -280,7 +280,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3120,
+        3600,
         300
       ],
       "parameters": {
@@ -293,7 +293,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3120,
+        3600,
         600
       ],
       "parameters": {
@@ -307,8 +307,8 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        3360,
-        300
+        4080,
+        100
       ],
       "parameters": {
         "operation": "append",
@@ -338,8 +338,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3600,
-        300
+        4320,
+        100
       ],
       "parameters": {
         "jsCode": "// Example only: invented data, nothing is read from or written to a real system. Real run: disable this node and enable the real node beside it.\nconst table = {\n  \"about\": \"Invented. The rows the review table holds after the example run over the 6 example emails: one row per order, written after the simulated click. This dummy returns these rows; nothing is written.\",\n  \"rows\": [\n    {\n      \"case_id\": \"fx-01\",\n      \"customer\": \"Harbour Bakery\",\n      \"items\": \"8 boxes oat milk; 4 bags cocoa powder\",\n      \"requested_date\": \"2026-12-04\",\n      \"missing\": \"\",\n      \"person_first\": false,\n      \"approved_by\": \"demo sales owner (Slack click)\"\n    },\n    {\n      \"case_id\": \"fx-02\",\n      \"customer\": \"Corner Cafe\",\n      \"items\": \"12 bottles vanilla syrup; 20 cartons oat milk\",\n      \"requested_date\": \"2026-12-07\",\n      \"missing\": \"\",\n      \"person_first\": false,\n      \"approved_by\": \"demo sales owner (Slack click)\"\n    },\n    {\n      \"case_id\": \"fx-03\",\n      \"customer\": \"Marina Snack Bar\",\n      \"items\": \"6 cases paper cups\",\n      \"requested_date\": \"2026-12-03\",\n      \"missing\": \"\",\n      \"person_first\": false,\n      \"approved_by\": \"demo sales owner (Slack click)\"\n    },\n    {\n      \"case_id\": \"fx-03\",\n      \"customer\": \"Marina Snack Bar Terrace\",\n      \"items\": \"3 cases lids\",\n      \"requested_date\": \"2026-12-04\",\n      \"missing\": \"\",\n      \"person_first\": false,\n      \"approved_by\": \"demo sales owner (Slack click)\"\n    },\n    {\n      \"case_id\": \"fx-04\",\n      \"customer\": \"Garden Tea House\",\n      \"items\": \"10 bags green tea\",\n      \"requested_date\": \"\",\n      \"missing\": \"requested date\",\n      \"person_first\": false,\n      \"approved_by\": \"demo sales owner (Slack click)\"\n    },\n    {\n      \"case_id\": \"fx-05\",\n      \"customer\": \"Old Town Deli\",\n      \"items\": \"5 cases paper cups\",\n      \"requested_date\": \"2026-12-08\",\n      \"missing\": \"\",\n      \"person_first\": true,\n      \"approved_by\": \"demo sales owner (Slack click)\"\n    },\n    {\n      \"case_id\": \"fx-06\",\n      \"customer\": \"Quay Street Bakery\",\n      \"items\": \"15 kg flour\",\n      \"requested_date\": \"2026-12-02\",\n      \"missing\": \"\",\n      \"person_first\": false,\n      \"approved_by\": \"demo sales owner (Slack click)\"\n    }\n  ]\n};\nreturn table.rows.map(r => ({ json: r }));\n"
@@ -351,8 +351,8 @@
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
       "position": [
-        2280,
-        100
+        2400,
+        300
       ],
       "parameters": {
         "batchSize": 1,
@@ -366,7 +366,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2340,
+        2640,
         300
       ],
       "parameters": {
@@ -379,7 +379,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3240,
+        3840,
         100
       ],
       "parameters": {

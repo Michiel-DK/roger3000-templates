@@ -1,10 +1,10 @@
-# n8n run of workflow.json, the file in this folder, on 2026-12-10.
-# file sha256 4f468c5dce2bb05fc5090f0db5365423a16de948a776f7d4cca42161950a5d5e
+# n8n run of workflow.json, the file in this folder, on 2026-12-11.
+# file sha256 f53197b8b36765b62a99cdddedf1fbcafbec2b543c6af67566262fa8657733d3
 # One throwaway Docker container per n8n version, with no network, a new user folder and n8n's default settings
 # (diagnostics and version notifications switched off):
 #   docker run --rm --network none -v <folder with the file>:/work:ro -w /tmp -e N8N_USER_FOLDER=/tmp/n8n-user -e N8N_DIAGNOSTICS_ENABLED=false -e N8N_VERSION_NOTIFICATIONS_ENABLED=false --entrypoint sh <image> -c 'n8n --version && n8n import:workflow --input=/work/workflow.json && n8n execute --id demoOrdersEmailRead --rawOutput'
 # The file was imported from the command line (n8n import:workflow) and run from its Manual Trigger (n8n execute).
-# The editor's Import from File menu and its Execute workflow button were not used.
+# The editor's import menu item and its Execute workflow button were not used.
 # Per version below: the image, docker's exit status, the version n8n reports, n8n's status line, and the items out
 # of every node (one number per output; IF: true/false; several runs of a node joined by +).
 
