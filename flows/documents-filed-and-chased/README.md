@@ -32,7 +32,7 @@ Every name, e-mail address (`example.com`), administration id and amount in the 
 
    If a box titled "Importing this from an AI tool?" (after a paste: "Pasting this from an AI tool?") opens, choose **Skip**.
 2. Run the workflow from its Manual Trigger (the **Execute workflow** button at the bottom of the editor). Every step runs on the invented data, and nothing leaves n8n. Open a dummy node to see what would have been sent or written.
-3. Or from the command line, in this folder: `n8n import:workflow --input=workflow.json`, then `n8n execute --id demoDocumentsFiledAndChased --rawOutput`. `demoDocumentsFiledAndChased` is the file's own `id`, so the import keeps it. `--rawOutput` prints n8n's own log lines (database migrations, the task runner) before the JSON of the run: the JSON starts at the first line that begins with `{`. The exact Docker command of our runs is at the top of [`n8n-run-2026-12-07.txt`](n8n-run-2026-12-07.txt).
+3. Or from the command line, in this folder: `n8n import:workflow --input=workflow.json`, then `n8n execute --id demoDocumentsFiledAndChased --rawOutput`. `demoDocumentsFiledAndChased` is the file's own `id`, so the import keeps it. `--rawOutput` prints n8n's own log lines (database migrations, the task runner) before the JSON of the run: the JSON starts at the first line that begins with `{`. The exact Docker command of our runs is at the top of [`n8n-run-2026-12-11.txt`](n8n-run-2026-12-11.txt).
 
 The menu, box and button names above are the editor's own English text in n8n 2.47.7, 2.49.7 and 3.4.1, read from each version's Docker image on 11 Dec 2026. The runs in this repository imported the file from the command line, so the clicks themselves were not tried in those runs.
 
@@ -66,12 +66,12 @@ All on invented data. The expected answers were written by the person who built 
 
 The held-back set was run once, after the build, and nothing was changed after it. It is not fully blind: the builder saw its expected answers while building. These examples and their answers are not in this repository.
 
-**This file in n8n.** On 7 Dec 2026 `workflow.json`, as it is in this folder, was imported from the command line (`n8n import:workflow`) and run from its Manual Trigger (`n8n execute`) in n8n 2.47.7, 2.49.7 and 3.4.1: one Docker container per version, with no network, a new user folder and n8n's default settings (diagnostics and version notifications switched off). Each run finished with status success and gave the same item count from every node:
+**This file in n8n.** On 11 Dec 2026 `workflow.json`, as it is in this folder, was imported from the command line (`n8n import:workflow`) and run from its Manual Trigger (`n8n execute`) in n8n 2.47.7, 2.49.7 and 3.4.1: one Docker container per version, with no network, a new user folder and n8n's default settings (diagnostics and version notifications switched off). Each run finished with status success and gave the same item count from every node, the same counts as the 7 Dec run (since then on 11 Dec 2026 only the places of the nodes on the canvas changed, so that no node is drawn on another; no node, connection, setting or name changed):
 - 2 uploads filed, 2 notes for uploads not filed;
 - 2 reminders through the approval, one per click (the click is simulated), and to the client;
 - 4 rows to the flow's own log; no alert.
 
-The record is [`n8n-run-2026-12-07.txt`](n8n-run-2026-12-07.txt). It names the file by its sha256, and a test in `test/flows.test.js` fails when the file here is no longer that file.
+The record is [`n8n-run-2026-12-11.txt`](n8n-run-2026-12-11.txt). It names the file by its sha256, and a test in `test/flows.test.js` fails when the file here is no longer that file.
 
 [`../../test/flows.test.js`](../../test/flows.test.js) runs this file in a stand-in for n8n (`test/n8n_standin.js`, which is not n8n). It requires the same item count from every node as that n8n run. It also checks that:
 - each upload ends filed, not filed, or not known, as listed above, and the one filed the day before is not filed again;
@@ -93,3 +93,5 @@ The record is [`n8n-run-2026-12-07.txt`](n8n-run-2026-12-07.txt). It names the f
 - **A wrong request log.** The reminder takes its client, period, line count and total from the request log as they are. A wrong figure there goes into the reminder.
 - **An upload that is the wrong document.** Filing goes by sender and file type. A file from a known client is filed in that client's folder whatever it holds; nobody opens it.
 - **A reminder with unknown figures.** When the request log has no line count or total, the reminder says `n/a` for both. It still goes to the dossier manager for approval, who can hold it.
+- **The approval mail does not show the client's address.** The dossier manager reads the reminder's text. The address it will go to (the contact's e-mail in your CRM) is not in that text or in the subject, so a wrong address in the CRM is not seen at the click.
+- **A note for an upload that is not filed is sent again on every run.** The flow's own log has a row per upload filed and per reminder queued, and none per note. While the upload inbox still lists an upload that was not filed, each run sends its note again (to the dossier manager, or to the office inbox for a sender who is not in the CRM).
