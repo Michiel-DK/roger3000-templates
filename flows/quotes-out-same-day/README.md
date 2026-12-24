@@ -36,7 +36,7 @@ Every name, e-mail address (`example.com`, `example.org`, `example.net`), street
 
    If a box titled "Importing this from an AI tool?" (after a paste: "Pasting this from an AI tool?") opens, choose **Skip**.
 2. Run the workflow from its Manual Trigger (the **Execute workflow** button at the bottom of the editor). Every step runs on the invented data, and nothing leaves n8n. Open a dummy node to see what would have been sent or written.
-3. Or from the command line, in this folder: `n8n import:workflow --input=workflow.json`, then `n8n execute --id demoQuotesOutSameDay --rawOutput`. `demoQuotesOutSameDay` is the file's own `id`, so the import keeps it. `--rawOutput` prints n8n's own log lines (database migrations, the task runner) before the JSON of the run: the JSON starts at the first line that begins with `{`. The exact Docker command of our runs is at the top of [`n8n-run-2026-12-07.txt`](n8n-run-2026-12-07.txt).
+3. Or from the command line, in this folder: `n8n import:workflow --input=workflow.json`, then `n8n execute --id demoQuotesOutSameDay --rawOutput`. `demoQuotesOutSameDay` is the file's own `id`, so the import keeps it. `--rawOutput` prints n8n's own log lines (database migrations, the task runner) before the JSON of the run: the JSON starts at the first line that begins with `{`. The exact Docker command of our runs is at the top of [`n8n-run-2026-12-11.txt`](n8n-run-2026-12-11.txt).
 
 The menu, box and button names above are the editor's own English text in n8n 2.47.7, 2.49.7 and 3.4.1, read from each version's Docker image on 11 Dec 2026. The runs in this repository imported the file from the command line, so the clicks themselves were not tried in those runs.
 
@@ -74,12 +74,12 @@ All on invented data. The expected answers were written by the person who built 
 - a reply was only seen while it was within the 7-day mail read, and no step wrote it to the quote log, so a later run could draft a follow-up to a customer who had replied. Now the node **Replies to the log** writes `replied` on the quote's row the first time a reply is read;
 - the arithmetic check let the net amount through as the total when the Total line was right. Now the opening sentence may name one amount, the total.
 
-**This file in n8n.** On 7 Dec 2026 `workflow.json`, as it is in this folder, was imported from the command line (`n8n import:workflow`) and run from its Manual Trigger (`n8n execute`) in n8n 2.47.7, 2.49.7 and 3.4.1: one Docker container per version, with no network, a new user folder and n8n's default settings (diagnostics and version notifications switched off). Each run finished with status success and gave the same item count from every node:
+**This file in n8n.** On 11 Dec 2026 `workflow.json`, as it is in this folder, was imported from the command line (`n8n import:workflow`) and run from its Manual Trigger (`n8n execute`) in n8n 2.47.7, 2.49.7 and 3.4.1: one Docker container per version, with no network, a new user folder and n8n's default settings (diagnostics and version notifications switched off). Each run finished with status success and gave the same item count from every node, the same counts as the 7 Dec run (since then on 11 Dec 2026 only the places of the nodes on the canvas changed, so that no node is drawn on another; no node, connection, setting or name changed):
 - 5 requests priced into 2 quotes and 3 "not known", and 1 follow-up due;
 - 6 mails composed. The 2 quotes and the follow-up passed their checks and went to the owner for approval, one per click (the click is simulated), then to the 3 customers. The 3 "not known" lists, which carry no price to check, went to the owner only;
 - 1 reply written to the log as `replied`; 7 quote log rows; 1 calendar event, and its id on the log.
 
-The record is [`n8n-run-2026-12-07.txt`](n8n-run-2026-12-07.txt). It names the file by its sha256, and a test in `test/flows.test.js` fails when the file here is no longer that file.
+The record is [`n8n-run-2026-12-11.txt`](n8n-run-2026-12-11.txt). It names the file by its sha256, and a test in `test/flows.test.js` fails when the file here is no longer that file.
 
 [`../../test/flows.test.js`](../../test/flows.test.js) runs this file in a stand-in for n8n (`test/n8n_standin.js`, which is not n8n). It requires the same item count from every node as that n8n run. It also checks that:
 - the 3 requests that cannot be priced go to the owner only, and the "Owner gets the list" node's address is fixed in the node;
@@ -107,3 +107,5 @@ The checks are word lists, patterns and arithmetic. They stop the faults they we
 - **The words around the right figure.** "comes to €756.20 excluding VAT", for a quote whose total including VAT is €756.20, passes the seven checks and the arithmetic check: the checks hold the figure, not the words next to it.
 - **A promise in words in a follow-up.** "we sent you quote Q-3050 for €468.27 on 2026-12-01, and the tiles arrive next Tuesday morning" passes all checks: the follow-up is held to the quote's number, total and sent date, and no check reads meaning.
 - **A price list that is wrong.** The checks compare the mail with the price list, so a wrong price in the list goes into the quote with every check passing.
+- **Markup in the customer's name.** The name typed into the website form goes into the mail text as typed, and the approval node's message is that mail text (`{{ $json.mail.body }}`): no node in this file turns HTML into plain characters, and no check stops it. A name that holds HTML can show as markup in the approval mail. Read the name as text from a stranger.
+- **The approval mail does not show the customer's address.** Its subject is `Approve:` and the mail's subject, and its text is the mail's text. The address the quote will go to (`mail.to`, from the form) is in neither, so the owner approves without seeing where the mail goes.
